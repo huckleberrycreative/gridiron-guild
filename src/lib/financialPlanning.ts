@@ -12,20 +12,26 @@ const fits = (slot: string, pos: string) =>
   slot === 'OP' ? true : slot === 'FLEX' ? ['RB', 'WR', 'TE'].includes(pos) : slot === pos;
 
 /**
- * Graduated fall-draft scale, spread across open starting spots. Baseline: $400 for 2 open starters ($200 each)
- * = replacement level. Per spot, $450 ≈ 1.5x (top-5/10 RB), $50 ≈ 0.77x (≈RB35). Linear between, clamped 0.6–1.6.
+ * Graduated fall-draft scale. Baseline: keep 7, have $400 left = replacement level (100%).
+ * Money is judged against the 8 roster spots a 7-keeper team refills; keeping fewer stretches it over more spots.
+ * Effective $900 ≈ 1.5x (top-5/10 RB), $100 ≈ 0.77x (≈RB35); linear between, clamped 0.6–1.6.
  */
-export const BASELINE_OPEN_STARTERS = 2;
-export function draftMultiplier(budget: number, openStarters = BASELINE_OPEN_STARTERS) {
-  if (openStarters <= 0) return 1;
-  const base = BASELINE_DRAFT_BUDGET / BASELINE_OPEN_STARTERS;
-  const per = budget / openStarters;
-  const m = per >= base ? 1 + 0.5 * (per - base) / 250 : 1 - 0.23 * (base - per) / 150;
+export const ROSTER_SIZE = 15;
+export const BASELINE_KEEPERS = 7;
+/** The fall pool only has a few difference-makers: only this many open starters can beat replacement. */
+export const MAX_UPGRADED_OPEN_STARTERS = 3;
+export function draftMultiplier(budget: number, keptCount = BASELINE_KEEPERS) {
+  const baseOpen = ROSTER_SIZE - BASELINE_KEEPERS;
+  const effective = budget * baseOpen / Math.max(baseOpen, ROSTER_SIZE - keptCount);
+  const m = effective >= BASELINE_DRAFT_BUDGET
+    ? 1 + 0.5 * (effective - BASELINE_DRAFT_BUDGET) / 500
+    : 1 - 0.23 * (BASELINE_DRAFT_BUDGET - effective) / 300;
   return Math.min(1.6, Math.max(0.6, m));
 }
 
-export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET): LineupSlot[] {
-  // Fill with keepers that beat baseline replacement, then price the remaining openings by budget per spot.
+export type DraftSlot = LineupSlot & { mult: number };
+export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET): DraftSlot[] {
+  // Fill with keepers that beat baseline replacement, then price openings by the budget scale.
   const pool = [...kept].sort((a, b) => b.ppg - a.ppg);
   const used = new Set<string>();
   const filled = SLOTS.map(slot => {
@@ -33,8 +39,13 @@ export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET
     if (p) used.add(p.id);
     return { slot, player: p ?? null };
   });
-  const mult = draftMultiplier(budget, filled.filter(f => !f.player).length);
-  return filled.map(f => ({ ...f, ppg: f.player ? f.player.ppg : REPLACEMENT_PPG[f.slot] * mult }));
+  const mult = draftMultiplier(budget, kept.length);
+  let open = 0;
+  return filled.map(f => {
+    if (f.player) return { ...f, ppg: f.player.ppg, mult: 1 };
+    const m = ++open <= MAX_UPGRADED_OPEN_STARTERS ? mult : Math.min(1, mult);
+    return { ...f, ppg: REPLACEMENT_PPG[f.slot] * m, mult: m };
+  });
 }
 
 export type KeeperStatus = { legal: boolean; message: string };
