@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePlayerSalaries } from '@/hooks/usePlayerSalaries';
 import { getTeamLogo } from '@/components/TeamLogo';
 import { cn } from '@/lib/utils';
-import { BASELINE_DRAFT_BUDGET, CAP_TOTAL, gradeFor, keeperStatus, project2027, projectLineup, type PlanPlayer } from '@/lib/financialPlanning';
+import { BASELINE_DRAFT_BUDGET, CAP_TOTAL, gradeFor, keeperStatus, project2027, draftMultiplier, projectLineup, type PlanPlayer } from '@/lib/financialPlanning';
 
 const money = (s?: string) => { const n = Number(String(s ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
 
@@ -34,7 +34,7 @@ export default function FinancialPlanning() {
   const status = keeperStatus(kept.length, total);
   const budget = Math.max(0, CAP_TOTAL - total);
   const diff = budget - BASELINE_DRAFT_BUDGET;
-  const lineup = projectLineup(kept);
+  const lineup = projectLineup(kept, budget);
   const weekly = lineup.reduce((s, x) => s + x.ppg, 0);
   const grade = gradeFor(weekly);
   const toggle = (id: string) => setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -90,7 +90,7 @@ export default function FinancialPlanning() {
                 {lineup.map((s, i) => (
                   <li key={i} className="flex items-center gap-2 px-3 py-1.5">
                     <span className="w-10 text-xs font-bold text-muted-foreground">{s.slot}</span>
-                    <span className={cn('flex-1 truncate', !s.player && 'italic text-muted-foreground')}>{s.player ? `${s.player.name} (${s.player.position})` : 'Replacement level (fall draft)'}</span>
+                    <span className={cn('flex-1 truncate', !s.player && 'italic text-muted-foreground')}>{s.player ? `${s.player.name} (${s.player.position})` : `Fall draft pick (${Math.round(draftMultiplier(budget, lineup.filter(l => !l.player).length) * 100)}% of replacement)`}</span>
                     <span className="w-12 text-right tabular-nums">{s.ppg.toFixed(1)}</span>
                   </li>
                 ))}

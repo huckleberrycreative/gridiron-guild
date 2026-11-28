@@ -11,15 +11,30 @@ export type LineupSlot = { slot: string; player: PlanPlayer | null; ppg: number 
 const fits = (slot: string, pos: string) =>
   slot === 'OP' ? true : slot === 'FLEX' ? ['RB', 'WR', 'TE'].includes(pos) : slot === pos;
 
-export function projectLineup(kept: PlanPlayer[]): LineupSlot[] {
+/**
+ * Graduated fall-draft scale. Baseline: $400 buys the ~3 starting spots a typical 7-keeper team leaves open.
+ * Money is spread across the open spots; each 10% more (less) per spot than baseline moves projections ±3.5%,
+ * clamped to 50%–160%, so a big budget only helps when it is concentrated on a few openings.
+ */
+export const BASELINE_OPEN_SLOTS = 3;
+export function draftMultiplier(budget: number, openSlots = BASELINE_OPEN_SLOTS) {
+  if (openSlots <= 0) return 1;
+  const base = BASELINE_DRAFT_BUDGET / BASELINE_OPEN_SLOTS;
+  const perSlot = budget / openSlots;
+  return Math.min(1.6, Math.max(0.5, 1 + 0.35 * (perSlot - base) / base));
+}
+
+export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET): LineupSlot[] {
+  // Fill with keepers that beat baseline replacement, then price the remaining openings by budget per spot.
   const pool = [...kept].sort((a, b) => b.ppg - a.ppg);
   const used = new Set<string>();
-  return SLOTS.map(slot => {
-    const repl = REPLACEMENT_PPG[slot];
-    const p = pool.find(x => !used.has(x.id) && fits(slot, x.position) && x.ppg > repl);
-    if (p) { used.add(p.id); return { slot, player: p, ppg: p.ppg }; }
-    return { slot, player: null, ppg: repl };
+  const filled = SLOTS.map(slot => {
+    const p = pool.find(x => !used.has(x.id) && fits(slot, x.position) && x.ppg > REPLACEMENT_PPG[slot]);
+    if (p) used.add(p.id);
+    return { slot, player: p ?? null };
   });
+  const mult = draftMultiplier(budget, filled.filter(f => !f.player).length);
+  return filled.map(f => ({ ...f, ppg: f.player ? f.player.ppg : REPLACEMENT_PPG[f.slot] * mult }));
 }
 
 export type KeeperStatus = { legal: boolean; message: string };
