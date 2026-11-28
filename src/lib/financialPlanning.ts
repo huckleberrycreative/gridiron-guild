@@ -60,10 +60,10 @@ export function keeperStatus(count: number, total: number): KeeperStatus {
 }
 
 export function gradeFor(weekly: number) {
-  if (weekly >= 138) return 'Frontrunner';
-  if (weekly >= 130) return 'Contender';
-  if (weekly >= 125) return 'Fringe';
-  return "Welcome to Ruggable Orientation, You're Headed to the Toilet Bowl Because You're DooDoo";
+  if (weekly >= 130) return 'Frontrunner';
+  if (weekly >= 125) return 'Title Contender';
+  if (weekly >= 120) return 'Fringe';
+  return "Welcome to Ruggable Orientation, You're Headed to the Toilet Bowl Because You are DooDoo";
 }
 
 

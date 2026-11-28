@@ -18,10 +18,10 @@ describe('financialPlanning', () => {
     expect(keeperStatus(8, 100).legal).toBe(false);
   });
   it('grades by weekly projection', () => {
-    expect(gradeFor(138)).toBe('Frontrunner');
-    expect(gradeFor(130)).toBe('Contender');
-    expect(gradeFor(125)).toBe('Fringe');
-    expect(gradeFor(124.9)).toMatch(/Toilet Bowl/);
+    expect(gradeFor(130)).toBe('Frontrunner');
+    expect(gradeFor(125)).toBe('Title Contender');
+    expect(gradeFor(120)).toBe('Fringe');
+    expect(gradeFor(119.9)).toMatch(/Toilet Bowl/);
   });
 });
 import { blendProjection } from '../src/lib/financialPlanning';

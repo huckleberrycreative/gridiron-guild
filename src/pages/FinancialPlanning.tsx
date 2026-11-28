@@ -96,7 +96,7 @@ export default function FinancialPlanning() {
                 ))}
                 <li className="flex items-center px-3 py-2 font-bold"><span className="flex-1">Projected weekly total</span><span className="tabular-nums">{weekly.toFixed(1)}</span></li>
               </ul>
-              <div className={cn('m-3 rounded-lg p-3 text-center font-display font-bold', weekly >= 130 ? 'bg-green-600 text-white' : weekly >= 125 ? 'bg-yellow-400 text-foreground' : 'bg-destructive text-destructive-foreground')}>{grade}</div>
+              <div className={cn('m-3 rounded-lg p-3 text-center font-display font-bold', weekly >= 125 ? 'bg-green-600 text-white' : weekly >= 120 ? 'bg-yellow-400 text-foreground' : 'bg-destructive text-destructive-foreground')}>{grade}</div>
             </section>
           </div>
         )}
