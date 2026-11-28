@@ -31,11 +31,11 @@ export function draftMultiplier(budget: number, keptCount = BASELINE_KEEPERS) {
 
 export type DraftSlot = LineupSlot & { mult: number };
 export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET): DraftSlot[] {
-  // Fill with keepers that beat baseline replacement, then price openings by the budget scale.
+  // Every keeper starts where eligible (best first), then price openings by the budget scale.
   const pool = [...kept].sort((a, b) => b.ppg - a.ppg);
   const used = new Set<string>();
   const filled = SLOTS.map(slot => {
-    const p = pool.find(x => !used.has(x.id) && fits(slot, x.position) && x.ppg > REPLACEMENT_PPG[slot]);
+    const p = pool.find(x => !used.has(x.id) && fits(slot, x.position));
     if (p) used.add(p.id);
     return { slot, player: p ?? null };
   });
