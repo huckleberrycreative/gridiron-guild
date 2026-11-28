@@ -41,11 +41,12 @@ interface RosterRow {
   teamId: string | null;
   franchiseTag: boolean;
   practiceSquad: boolean;
+  mustKeep: boolean;
   rookieDraftRound: string | null;
-  salary_2026: string;
   salary_2027: string;
   salary_2028: string;
   salary_2029: string;
+  salary_2030: string;
 }
 
 export default function AdminRosters() {
@@ -59,10 +60,11 @@ export default function AdminRosters() {
     position: 'QB',
     practice_squad: false,
     franchise_tag: false,
-    salary_2026: '',
+    must_keep: false,
     salary_2027: '',
     salary_2028: '',
     salary_2029: '',
+    salary_2030: '',
   });
   const [drafts, setDrafts] = useState<Record<string, Partial<RosterRow>>>({});
 
@@ -90,11 +92,12 @@ export default function AdminRosters() {
         teamId: s.team_id,
         franchiseTag: !!s.franchise_tag,
         practiceSquad: !!s.practice_squad,
+        mustKeep: !!s.must_keep,
         rookieDraftRound: s.rookie_draft_round,
-        salary_2026: s.salary_2026 || '',
         salary_2027: s.salary_2027 || '',
         salary_2028: s.salary_2028 || '',
         salary_2029: s.salary_2029 || '',
+        salary_2030: s.salary_2030 || '',
       })) as RosterRow[];
     },
   });
@@ -167,10 +170,11 @@ export default function AdminRosters() {
         team_id: selectedTeamId,
         practice_squad: newPlayer.practice_squad,
         franchise_tag: newPlayer.franchise_tag,
-        salary_2026: newPlayer.salary_2026 || null,
+        must_keep: newPlayer.must_keep,
         salary_2027: newPlayer.salary_2027 || null,
         salary_2028: newPlayer.salary_2028 || null,
         salary_2029: newPlayer.salary_2029 || null,
+        salary_2030: newPlayer.salary_2030 || null,
         updated_at: new Date().toISOString(),
       };
 
@@ -199,10 +203,11 @@ export default function AdminRosters() {
         position: 'QB',
         practice_squad: false,
         franchise_tag: false,
-        salary_2026: '',
+        must_keep: false,
         salary_2027: '',
         salary_2028: '',
         salary_2029: '',
+        salary_2030: '',
       });
       toast({ title: 'Player added to roster' });
     },
@@ -221,10 +226,10 @@ export default function AdminRosters() {
     updateMutation.mutate({
       id: row.id,
       values: {
-        salary_2026: (d.salary_2026 ?? row.salary_2026) || null,
         salary_2027: (d.salary_2027 ?? row.salary_2027) || null,
         salary_2028: (d.salary_2028 ?? row.salary_2028) || null,
         salary_2029: (d.salary_2029 ?? row.salary_2029) || null,
+        salary_2030: (d.salary_2030 ?? row.salary_2030) || null,
       },
     });
     setDrafts((prev) => {
@@ -240,12 +245,13 @@ export default function AdminRosters() {
         <TableRow>
           <TableHead>Player</TableHead>
           <TableHead>POS</TableHead>
-          <TableHead>2026</TableHead>
           <TableHead>2027</TableHead>
           <TableHead>2028</TableHead>
           <TableHead>2029</TableHead>
+          <TableHead>2030</TableHead>
           <TableHead className="text-center">FT</TableHead>
           <TableHead className="text-center">PS</TableHead>
+          <TableHead className="text-center">Must Keep</TableHead>
           <TableHead>Move To</TableHead>
           <TableHead className="text-right">Actions</TableHead>
         </TableRow>
@@ -253,7 +259,7 @@ export default function AdminRosters() {
       <TableBody>
         {list.length === 0 && (
           <TableRow>
-            <TableCell colSpan={10} className="text-center text-muted-foreground py-6">
+            <TableCell colSpan={11} className="text-center text-muted-foreground py-6">
               {isPS ? 'No practice squad players' : 'No active roster players'}
             </TableCell>
           </TableRow>
@@ -264,7 +270,7 @@ export default function AdminRosters() {
             <TableCell>
               <Badge variant="outline">{row.position}</Badge>
             </TableCell>
-            {(['salary_2027', 'salary_2028', 'salary_2029'] as const).map((k) => (
+            {(['salary_2027', 'salary_2028', 'salary_2029', 'salary_2030'] as const).map((k) => (
               <TableCell key={k}>
                 <Input
                   className="w-20"
@@ -283,6 +289,12 @@ export default function AdminRosters() {
               <Switch
                 checked={row.practiceSquad}
                 onCheckedChange={(v) => updateMutation.mutate({ id: row.id, values: { practice_squad: v } })}
+              />
+            </TableCell>
+            <TableCell className="text-center">
+              <Switch
+                checked={row.mustKeep}
+                onCheckedChange={(v) => updateMutation.mutate({ id: row.id, values: { must_keep: v } })}
               />
             </TableCell>
             <TableCell>
@@ -396,7 +408,7 @@ export default function AdminRosters() {
                     </SelectContent>
                   </Select>
                 </div>
-                {(['salary_2027', 'salary_2028', 'salary_2029'] as const).map((k) => (
+                {(['salary_2027', 'salary_2028', 'salary_2029', 'salary_2030'] as const).map((k) => (
                   <div key={k}>
                     <Label>{k.replace('salary_', '')} Salary</Label>
                     <Input
@@ -419,6 +431,13 @@ export default function AdminRosters() {
                     onCheckedChange={(v) => setNewPlayer({ ...newPlayer, franchise_tag: v })}
                   />
                   <Label>Franchise Tag</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={newPlayer.must_keep}
+                    onCheckedChange={(v) => setNewPlayer({ ...newPlayer, must_keep: v })}
+                  />
+                  <Label>Must Keep</Label>
                 </div>
               </div>
               <Button

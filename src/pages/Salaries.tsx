@@ -130,6 +130,17 @@ const Salaries = () => {
         </span>
       ),
     },
+    {
+      key: 'salary2030',
+      label: '2030',
+      sortable: true,
+      align: 'right',
+      render: (value) => (
+        <span className="font-mono">
+          {value ? `$${value}` : '-'}
+        </span>
+      ),
+    },
   ];
 
   if (isLoading) {

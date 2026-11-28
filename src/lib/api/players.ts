@@ -23,6 +23,10 @@ export interface PlayerSalary {
   salary_2026?: string;
   salary_2027?: string;
   salary_2028?: string;
+  salary_2029?: string;
+  salary_2030?: string;
+  practice_squad?: boolean;
+  must_keep?: boolean;
   created_at: string;
   updated_at: string;
 }

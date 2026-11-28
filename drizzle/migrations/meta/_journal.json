@@ -57,6 +57,13 @@
       "when": 1791769543417,
       "tag": "0007_projected_weekly_scores",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795876950727,
+      "tag": "0008_add_2030_salaries_and_must_keep",
+      "breakpoints": true
     }
   ]
 }

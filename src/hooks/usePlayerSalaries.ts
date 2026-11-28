@@ -11,11 +11,13 @@ export interface PlayerSalaryWithDetails {
   franchiseTag: boolean;
   acquiredViaWaivers: boolean;
   practiceSquad: boolean;
+  mustKeep?: boolean;
   rookieDraftRound?: string;
   salary2026?: string;
   salary2027?: string;
   salary2028?: string;
   salary2029?: string;
+  salary2030?: string;
   actualPpg: number | null;
   gamesPlayed: number;
   espnLineupSlot?: number | null;
@@ -57,6 +59,7 @@ export function usePlayerSalaries() {
         espnLineupSlot: (s as any).espn_lineup_slot ?? null,
         espnProjPpg: s.espn_proj_ppg != null ? Number(s.espn_proj_ppg) : null,
         practiceSquad: s.practice_squad || false,
+        mustKeep: s.must_keep || false,
         rookieDraftRound: s.rookie_draft_round || undefined,
         injuryStatus: (s as any).injury_status || 'healthy',
         injuryWeeksOut: (s as any).injury_weeks_out ?? 0,
@@ -67,6 +70,7 @@ export function usePlayerSalaries() {
         salary2027: s.salary_2027?.replace(/^\$/, '') || undefined,
         salary2028: s.salary_2028?.replace(/^\$/, '') || undefined,
         salary2029: s.salary_2029?.replace(/^\$/, '') || undefined,
+        salary2030: s.salary_2030?.replace(/^\$/, '') || undefined,
       }));
 
       return transformed;

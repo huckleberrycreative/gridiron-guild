@@ -54,8 +54,12 @@ export default function PlayerSalaries() {
     contract_year: '',
     salary_2027: '',
     salary_2028: '',
+    salary_2029: '',
+    salary_2030: '',
     franchise_tag: false,
     acquired_via_waivers: false,
+    practice_squad: false,
+    must_keep: false,
     rookie_draft_round: '',
   });
 
@@ -168,8 +172,12 @@ export default function PlayerSalaries() {
       contract_year: '',
       salary_2027: '',
       salary_2028: '',
+      salary_2029: '',
+      salary_2030: '',
       franchise_tag: false,
       acquired_via_waivers: false,
+      practice_squad: false,
+      must_keep: false,
       rookie_draft_round: '',
     });
     setEditingSalary(null);
@@ -194,8 +202,12 @@ export default function PlayerSalaries() {
       contract_year: salary.contract_year || '',
       salary_2027: salary.salary_2027 || '',
       salary_2028: salary.salary_2028 || '',
+      salary_2029: salary.salary_2029 || '',
+      salary_2030: salary.salary_2030 || '',
       franchise_tag: salary.franchise_tag,
       acquired_via_waivers: salary.acquired_via_waivers,
+      practice_squad: salary.practice_squad || false,
+      must_keep: salary.must_keep || false,
       rookie_draft_round: salary.rookie_draft_round || '',
     });
     setIsSalaryDialogOpen(true);
@@ -332,6 +344,22 @@ export default function PlayerSalaries() {
                         placeholder="$0"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <Label>2029</Label>
+                      <Input
+                        value={salaryForm.salary_2029}
+                        onChange={(e) => setSalaryForm({ ...salaryForm, salary_2029: e.target.value })}
+                        placeholder="$0"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>2030</Label>
+                      <Input
+                        value={salaryForm.salary_2030}
+                        onChange={(e) => setSalaryForm({ ...salaryForm, salary_2030: e.target.value })}
+                        placeholder="$0"
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -364,6 +392,20 @@ export default function PlayerSalaries() {
                       />
                       <Label>Acquired via Waivers</Label>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        checked={salaryForm.practice_squad}
+                        onCheckedChange={(c) => setSalaryForm({ ...salaryForm, practice_squad: c })}
+                      />
+                      <Label>Practice Squad</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        checked={salaryForm.must_keep}
+                        onCheckedChange={(c) => setSalaryForm({ ...salaryForm, must_keep: c })}
+                      />
+                      <Label>Must Keep</Label>
+                    </div>
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" onClick={() => { setIsSalaryDialogOpen(false); resetSalaryForm(); }}>
@@ -389,6 +431,8 @@ export default function PlayerSalaries() {
                     <TableHead>Team</TableHead>
                                                             <TableHead>2027</TableHead>
                     <TableHead>2028</TableHead>
+                    <TableHead>2029</TableHead>
+                    <TableHead>2030</TableHead>
                     <TableHead>Tags</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -400,10 +444,14 @@ export default function PlayerSalaries() {
                       <TableCell>{getTeamName(salary.team_id)}</TableCell>
                       <TableCell>{salary.salary_2027 || '—'}</TableCell>
                       <TableCell>{salary.salary_2028 || '—'}</TableCell>
+                      <TableCell>{salary.salary_2029 || '—'}</TableCell>
+                      <TableCell>{salary.salary_2030 || '—'}</TableCell>
                       <TableCell>
                         <div className="flex gap-1">
                           {salary.franchise_tag && <Badge className="bg-purple-600">FT</Badge>}
                           {salary.acquired_via_waivers && <Badge variant="secondary">W</Badge>}
+                          {salary.practice_squad && <Badge variant="secondary">PS</Badge>}
+                          {salary.must_keep && <Badge variant="secondary">Keep</Badge>}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">

@@ -345,6 +345,7 @@ export type Database = {
           injury_note: string | null
           injury_status: string
           injury_weeks_out: number
+          must_keep: boolean
           number: number | null
           player_id: string
           practice_squad: boolean
@@ -354,6 +355,7 @@ export type Database = {
           salary_2027: string | null
           salary_2028: string | null
           salary_2029: string | null
+          salary_2030: string | null
           stats_updated_at: string | null
           team_id: string | null
           updated_at: string
@@ -371,6 +373,7 @@ export type Database = {
           injury_note?: string | null
           injury_status?: string
           injury_weeks_out?: number
+          must_keep?: boolean
           number?: number | null
           player_id: string
           practice_squad?: boolean
@@ -380,6 +383,7 @@ export type Database = {
           salary_2027?: string | null
           salary_2028?: string | null
           salary_2029?: string | null
+          salary_2030?: string | null
           stats_updated_at?: string | null
           team_id?: string | null
           updated_at?: string
@@ -397,6 +401,7 @@ export type Database = {
           injury_note?: string | null
           injury_status?: string
           injury_weeks_out?: number
+          must_keep?: boolean
           number?: number | null
           player_id?: string
           practice_squad?: boolean
@@ -406,6 +411,7 @@ export type Database = {
           salary_2027?: string | null
           salary_2028?: string | null
           salary_2029?: string | null
+          salary_2030?: string | null
           stats_updated_at?: string | null
           team_id?: string | null
           updated_at?: string

@@ -19,10 +19,10 @@ type RosterRow = {
   ft: boolean;
   ps: boolean;
   isRookie: boolean;
-  s2026: number | null;
   s2027: number | null;
   s2028: number | null;
   s2029: number | null;
+  s2030: number | null;
 };
 
 const positionColors: Record<string, string> = {
@@ -51,10 +51,10 @@ const OfficialRosters2026 = () => {
         ft: s.franchiseTag,
         ps: s.practiceSquad,
         isRookie: !!s.rookieDraftRound,
-        s2026: toNum(s.salary2027),
         s2027: toNum(s.salary2027),
         s2028: toNum(s.salary2028),
         s2029: toNum(s.salary2029),
+        s2030: toNum(s.salary2030),
       }));
     // De-dupe by name+position
     const seen = new Set<string>();
@@ -71,7 +71,7 @@ const OfficialRosters2026 = () => {
     .sort((a, b) => {
       const p = (POS_ORDER[a.position] || 99) - (POS_ORDER[b.position] || 99);
       if (p !== 0) return p;
-      return (b.s2026 ?? 0) - (a.s2026 ?? 0);
+      return (b.s2027 ?? 0) - (a.s2027 ?? 0);
     });
 
   const practiceSquad = allRows.filter((r) => r.ps);
@@ -80,7 +80,7 @@ const OfficialRosters2026 = () => {
 
   // Build likeliest starting lineup + bench
   const lineup = useMemo(() => {
-    const pool = [...roster].sort((a, b) => (b.s2026 ?? 0) - (a.s2026 ?? 0));
+    const pool = [...roster].sort((a, b) => (b.s2027 ?? 0) - (a.s2027 ?? 0));
     const used = new Set<RosterRow>();
     const take = (allowed: string[]) => {
       const pick = pool.find((p) => !used.has(p) && allowed.includes(p.position));
@@ -108,7 +108,7 @@ const OfficialRosters2026 = () => {
     return { slots, bench };
   }, [roster]);
 
-  const totalSpent = roster.reduce((sum, r) => sum + (r.s2026 ?? 0), 0);
+  const totalSpent = roster.reduce((sum, r) => sum + (r.s2027 ?? 0), 0);
 
 
 
@@ -187,11 +187,12 @@ const OfficialRosters2026 = () => {
                       <th className="text-right px-3 py-3 font-display uppercase tracking-wider text-xs">2027</th>
                       <th className="text-right px-3 py-3 font-display uppercase tracking-wider text-xs">2028</th>
                       <th className="text-right px-3 py-3 font-display uppercase tracking-wider text-xs">2029</th>
+                      <th className="text-right px-3 py-3 font-display uppercase tracking-wider text-xs">2030</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr className="bg-primary/10">
-                      <td colSpan={7} className="px-4 py-2 font-display uppercase tracking-wider text-xs font-bold">
+                      <td colSpan={8} className="px-4 py-2 font-display uppercase tracking-wider text-xs font-bold">
                         Starting Lineup
                       </td>
                     </tr>
@@ -199,7 +200,7 @@ const OfficialRosters2026 = () => {
                       if (slot === null) {
                         return (
                           <tr key="bench-header" className="bg-primary/10">
-                            <td colSpan={7} className="px-4 py-2 font-display uppercase tracking-wider text-xs font-bold">
+                            <td colSpan={8} className="px-4 py-2 font-display uppercase tracking-wider text-xs font-bold">
                               Bench
                             </td>
                           </tr>
@@ -239,6 +240,7 @@ const OfficialRosters2026 = () => {
                           <td className={cn('text-right px-3 py-3 font-mono', r?.ft && 'text-gold font-semibold')}>{r?.s2027 != null ? `$${r.s2027}` : '-'}</td>
                           <td className="text-right px-3 py-3 font-mono">{r?.s2028 != null ? `$${r.s2028}` : '-'}</td>
                           <td className="text-right px-3 py-3 font-mono">{r?.s2029 != null ? `$${r.s2029}` : '-'}</td>
+                          <td className="text-right px-3 py-3 font-mono">{r?.s2030 != null ? `$${r.s2030}` : '-'}</td>
                         </tr>
                       );
                     })}
