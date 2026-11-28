@@ -3,7 +3,7 @@ import { projectLineup, keeperStatus, gradeFor } from '../src/lib/financialPlann
 
 describe('financialPlanning', () => {
   it('fills empty slots with replacement level', () => {
-    const total = projectLineup([], 1200).reduce((s, x) => s + x.ppg, 0);
+    const total = projectLineup([], 400 * 33 / 14).reduce((s, x) => s + x.ppg, 0);
     expect(total).toBe(16 + 11 * 2 + 9.5 * 2 + 10 * 3 + 16);
   });
   it('uses kept players above replacement', () => {
@@ -46,6 +46,8 @@ describe('fall draft budget scaling', () => {
     expect(draftMultiplier(400, 3)).toBe(1);
   });
   it('spreads budget across open spots so keeping nobody is not rewarded', () => {
-    expect(draftMultiplier(1000, 9)).toBeLessThan(1);
+    expect(draftMultiplier(1000, 9, 0)).toBeLessThan(1.1);
+    expect(draftMultiplier(900, 3, 7)).toBeGreaterThan(1.4);
+    expect(draftMultiplier(200, 3, 7)).toBeLessThan(0.85);
   });
 });

@@ -90,7 +90,7 @@ export default function FinancialPlanning() {
                 {lineup.map((s, i) => (
                   <li key={i} className="flex items-center gap-2 px-3 py-1.5">
                     <span className="w-10 text-xs font-bold text-muted-foreground">{s.slot}</span>
-                    <span className={cn('flex-1 truncate', !s.player && 'italic text-muted-foreground')}>{s.player ? `${s.player.name} (${s.player.position})` : `Fall draft pick (${Math.round(draftMultiplier(budget, lineup.filter(l => !l.player).length) * 100)}% of replacement)`}</span>
+                    <span className={cn('flex-1 truncate', !s.player && 'italic text-muted-foreground')}>{s.player ? `${s.player.name} (${s.player.position})` : `Fall draft pick (${Math.round(draftMultiplier(budget, lineup.filter(l => !l.player).length, kept.length) * 100)}% of replacement)`}</span>
                     <span className="w-12 text-right tabular-nums">{s.ppg.toFixed(1)}</span>
                   </li>
                 ))}
