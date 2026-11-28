@@ -25,7 +25,7 @@ export type KeeperStatus = { legal: boolean; message: string };
 export function keeperStatus(count: number, total: number): KeeperStatus {
   if (count <= 5) return total <= CAP_TOTAL
     ? { legal: true, message: `${count}/5 keepers (any salary)` }
-    : { legal: false, message: `5-player group is over $${CAP_TOTAL}` };
+    : { legal: true, message: `${count}/5 keepers — $${total - CAP_TOTAL} over cap, luxury tax applies` };
   if (count <= 7) return total <= SEVEN_KEEPER_LIMIT
     ? { legal: true, message: `${count}/7 keepers, $${total} of $${SEVEN_KEEPER_LIMIT}` }
     : { legal: false, message: `${count} keepers must total $${SEVEN_KEEPER_LIMIT} or less` };

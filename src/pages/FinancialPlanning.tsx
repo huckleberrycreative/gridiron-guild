@@ -32,7 +32,7 @@ export default function FinancialPlanning() {
   const kept: PlanPlayer[] = roster.filter(r => picked.has(r.id)).map(r => tagged.has(r.id) ? { ...r, salary: 100 } : r);
   const total = kept.reduce((s, p) => s + p.salary, 0);
   const status = keeperStatus(kept.length, total);
-  const budget = CAP_TOTAL - total;
+  const budget = Math.max(0, CAP_TOTAL - total);
   const diff = budget - BASELINE_DRAFT_BUDGET;
   const lineup = projectLineup(kept);
   const weekly = lineup.reduce((s, x) => s + x.ppg, 0);
@@ -50,7 +50,7 @@ export default function FinancialPlanning() {
             <SelectContent>{teams.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
           </Select>
           {logo && <img src={logo} alt="" className="h-9 w-9 object-contain" />}
-          <p className="text-xs text-muted-foreground basis-full md:basis-auto">Keep any 5 players, or any 7 totaling ${'600'} or less. Baseline fall draft budget is ${BASELINE_DRAFT_BUDGET}.</p>
+          <p className="text-xs text-muted-foreground basis-full md:basis-auto">Keep any 5 players (luxury tax over $1,000), or any 7 totaling ${'600'} or less. Baseline fall draft budget is ${BASELINE_DRAFT_BUDGET}.</p>
         </div>
         {!team ? (
           <div className="flex-1 grid place-items-center rounded-lg border-2 border-dashed text-muted-foreground p-10">Pick a team to start planning 2027.</div>
@@ -65,7 +65,7 @@ export default function FinancialPlanning() {
                       <Checkbox checked={picked.has(p.id)} disabled={p.locked} onCheckedChange={() => toggle(p.id)} aria-label={p.name} />
                       <span className="w-8 text-xs font-bold text-muted-foreground">{p.position}</span>
                       <span className="flex-1 truncate">{p.name}</span>
-                      {p.activeTag ? <span className="text-[10px] rounded bg-primary text-primary-foreground px-1.5 py-0.5">FT</span> : (
+                      {p.activeTag ? <span className="text-[10px] rounded bg-primary text-primary-foreground px-1.5 py-0.5">Tagged</span> : (!tagged.has(p.id) && tagsUsed >= 2) ? null : (
                         <button type="button" onClick={e => { e.preventDefault(); toggleTag(p.id); }} disabled={!tagged.has(p.id) && tagsUsed >= 2}
                           aria-pressed={tagged.has(p.id)} aria-label={`Franchise tag ${p.name}`}
                           className={cn('text-[10px] rounded border px-1.5 py-0.5 font-semibold', tagged.has(p.id) ? 'bg-primary text-primary-foreground border-primary' : 'text-muted-foreground hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed')}>FT</button>)}

@@ -12,6 +12,7 @@ describe('financialPlanning', () => {
   });
   it('enforces 5-any or 7-under-600', () => {
     expect(keeperStatus(5, 900).legal).toBe(true);
+    expect(keeperStatus(5, 1200).legal).toBe(true);
     expect(keeperStatus(6, 601).legal).toBe(false);
     expect(keeperStatus(7, 600).legal).toBe(true);
     expect(keeperStatus(8, 100).legal).toBe(false);
