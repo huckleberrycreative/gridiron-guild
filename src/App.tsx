@@ -26,6 +26,7 @@ import Pantheon from "./pages/Pantheon";
 import Manifesto from "./pages/Manifesto";
 import Season2025 from "./pages/Season2025";
 import Season2026 from "./pages/Season2026";
+import FinancialPlanning from "./pages/FinancialPlanning";
 import PlayoffSimulator, { ToiletBowlSimulator } from "./pages/PlayoffSimulator";
 import RivalryWeek from "./pages/RivalryWeek";
 import RookieDraft from "./pages/RookieDraft";
@@ -89,6 +90,7 @@ const App = () => (
               <Route path="/manifesto" element={<Manifesto />} />
               <Route path="/season-2025" element={<Season2025 />} />
               <Route path="/season-2026" element={<Season2026 />} />
+              <Route path="/financial-planning" element={<FinancialPlanning />} />
               <Route path="/playoff-simulator" element={<PlayoffSimulator />} />
               <Route path="/toilet-bowl-simulator" element={<ToiletBowlSimulator />} />
               <Route path="/rivalry-week" element={<RivalryWeek />} />

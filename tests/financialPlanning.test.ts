@@ -1,0 +1,25 @@
+import { describe, it, expect } from 'bun:test';
+import { projectLineup, keeperStatus, gradeFor } from '../src/lib/financialPlanning';
+
+describe('financialPlanning', () => {
+  it('fills empty slots with replacement level', () => {
+    const total = projectLineup([]).reduce((s, x) => s + x.ppg, 0);
+    expect(total).toBe(16 + 11 * 2 + 9.5 * 2 + 10 * 3 + 16);
+  });
+  it('uses kept players above replacement', () => {
+    const l = projectLineup([{ id: 'a', name: 'A', position: 'QB', salary: 100, ppg: 25 }, { id: 'b', name: 'B', position: 'QB', salary: 50, ppg: 20 }]);
+    expect(l[0].ppg).toBe(25); expect(l[8].ppg).toBe(20);
+  });
+  it('enforces 5-any or 7-under-600', () => {
+    expect(keeperStatus(5, 900).legal).toBe(true);
+    expect(keeperStatus(6, 601).legal).toBe(false);
+    expect(keeperStatus(7, 600).legal).toBe(true);
+    expect(keeperStatus(8, 100).legal).toBe(false);
+  });
+  it('grades by weekly projection', () => {
+    expect(gradeFor(138)).toBe('Frontrunner');
+    expect(gradeFor(130)).toBe('Contender');
+    expect(gradeFor(125)).toBe('Fringe');
+    expect(gradeFor(124.9)).toMatch(/Toilet Bowl/);
+  });
+});

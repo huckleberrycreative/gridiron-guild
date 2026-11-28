@@ -96,6 +96,7 @@ const navLinks: NavItem[] = [
       { href: '/practice-squad', label: 'Practice Squad', description: 'Roster management' },
       { href: '/coaching-carousel', label: 'Coaching Carousel', description: 'Head coach histories' },
       { href: '/lottery', label: 'Lottery', description: 'Ping pong ball draft lottery simulator' },
+      { href: '/financial-planning', label: 'Financial Planning', description: 'Plan 2027 keepers and fall draft budget' },
     ],
   },
   {

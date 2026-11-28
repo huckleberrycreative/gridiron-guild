@@ -1,0 +1,96 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Lock } from 'lucide-react';
+import { Layout } from '@/components/layout/Layout';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { usePlayerSalaries } from '@/hooks/usePlayerSalaries';
+import { getTeamLogo } from '@/components/TeamLogo';
+import { cn } from '@/lib/utils';
+import { BASELINE_DRAFT_BUDGET, CAP_TOTAL, gradeFor, keeperStatus, projectLineup, type PlanPlayer } from '@/lib/financialPlanning';
+
+const money = (s?: string) => { const n = Number(String(s ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+
+export default function FinancialPlanning() {
+  const { data = [], isLoading } = usePlayerSalaries();
+  const [params, setParams] = useSearchParams();
+  const team = params.get('team') ?? '';
+  const teams = useMemo(() => [...new Set(data.filter(p => p.teamId).map(p => p.fantasyTeam))].sort(), [data]);
+  const roster = useMemo(() => data.filter(p => p.fantasyTeam === team && !p.practiceSquad)
+    .map(p => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, position: p.position, salary: money(p.salary2027), ppg: p.actualPpg ?? 0, locked: p.franchiseTag || !!p.mustKeep, tag: p.franchiseTag, must: !!p.mustKeep }))
+    .sort((a, b) => b.salary - a.salary), [data, team]);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  useEffect(() => { setPicked(new Set(roster.filter(r => r.locked).map(r => r.id))); }, [roster]);
+
+  const kept: (PlanPlayer & { tag: boolean })[] = roster.filter(r => picked.has(r.id));
+  const total = kept.reduce((s, p) => s + p.salary, 0);
+  const status = keeperStatus(kept.length, total);
+  const budget = CAP_TOTAL - total;
+  const diff = budget - BASELINE_DRAFT_BUDGET;
+  const lineup = projectLineup(kept);
+  const weekly = lineup.reduce((s, x) => s + x.ppg, 0);
+  const grade = gradeFor(weekly);
+  const toggle = (id: string) => setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const logo = team ? getTeamLogo(team) : null;
+
+  return (
+    <Layout>
+      <div className="container mx-auto px-4 py-4 lg:h-[calc(100vh-9rem)] flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-primary">Financial Planning</h1>
+          <Select value={team} onValueChange={v => setParams({ team: v })}>
+            <SelectTrigger className="w-64" aria-label="Select team"><SelectValue placeholder={isLoading ? 'Loading…' : 'Select your team'} /></SelectTrigger>
+            <SelectContent>{teams.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+          </Select>
+          {logo && <img src={logo} alt="" className="h-9 w-9 object-contain" />}
+          <p className="text-xs text-muted-foreground basis-full md:basis-auto">Keep any 5 players, or any 7 totaling ${'600'} or less. Baseline fall draft budget is ${BASELINE_DRAFT_BUDGET}.</p>
+        </div>
+        {!team ? (
+          <div className="flex-1 grid place-items-center rounded-lg border-2 border-dashed text-muted-foreground p-10">Pick a team to start planning 2027.</div>
+        ) : (
+          <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-2">
+            <section className="rounded-lg border bg-card flex flex-col min-h-0">
+              <h2 className="px-3 py-2 border-b font-semibold">2026 Roster <span className="text-xs font-normal text-muted-foreground">(2027 salary · 2026 PPG)</span></h2>
+              <ul className="overflow-y-auto divide-y text-sm max-h-[60vh] lg:max-h-none">
+                {roster.map(p => (
+                  <li key={p.id}>
+                    <label className={cn('flex items-center gap-2 px-3 py-1.5', p.locked ? 'cursor-not-allowed bg-muted/40' : 'cursor-pointer hover:bg-muted/40')}>
+                      <Checkbox checked={picked.has(p.id)} disabled={p.locked} onCheckedChange={() => toggle(p.id)} aria-label={p.name} />
+                      <span className="w-8 text-xs font-bold text-muted-foreground">{p.position}</span>
+                      <span className="flex-1 truncate">{p.name}</span>
+                      {p.tag && <span className="text-[10px] rounded bg-primary text-primary-foreground px-1">FT</span>}
+                      {p.must && <span className="text-[10px] rounded bg-secondary text-secondary-foreground px-1 border">Must Keep</span>}
+                      {p.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                      <span className="w-12 text-right tabular-nums">{p.ppg.toFixed(1)}</span>
+                      <span className="w-12 text-right tabular-nums font-semibold">${p.salary}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="rounded-lg border bg-card flex flex-col min-h-0">
+              <h2 className="px-3 py-2 border-b font-semibold">Projected 2027 Roster</h2>
+              <div className="grid grid-cols-3 gap-2 p-3 text-center border-b">
+                <div><div className="text-xs text-muted-foreground">Kept salary</div><div className="text-lg font-bold">${total}</div></div>
+                <div><div className="text-xs text-muted-foreground">Fall draft budget</div><div className={cn('text-lg font-bold', diff >= 0 ? 'text-green-700' : 'text-destructive')}>${budget}</div>
+                  <div className="text-[11px] text-muted-foreground">{diff === 0 ? 'League average' : `${diff > 0 ? '+' : '−'}$${Math.abs(diff)} vs $${BASELINE_DRAFT_BUDGET} avg`}</div></div>
+                <div><div className="text-xs text-muted-foreground">Keeper rule</div><div className={cn('text-sm font-semibold', status.legal ? 'text-green-700' : 'text-destructive')}>{status.legal ? 'Legal' : 'Illegal'}</div><div className="text-[11px] text-muted-foreground">{status.message}</div></div>
+              </div>
+              <ul className="overflow-y-auto divide-y text-sm flex-1">
+                {lineup.map((s, i) => (
+                  <li key={i} className="flex items-center gap-2 px-3 py-1.5">
+                    <span className="w-10 text-xs font-bold text-muted-foreground">{s.slot}</span>
+                    <span className={cn('flex-1 truncate', !s.player && 'italic text-muted-foreground')}>{s.player ? `${s.player.name} (${s.player.position})` : 'Replacement level (fall draft)'}</span>
+                    <span className="w-12 text-right tabular-nums">{s.ppg.toFixed(1)}</span>
+                  </li>
+                ))}
+                <li className="flex items-center px-3 py-2 font-bold"><span className="flex-1">Projected weekly total</span><span className="tabular-nums">{weekly.toFixed(1)}</span></li>
+              </ul>
+              <div className={cn('m-3 rounded-lg p-3 text-center font-display font-bold', weekly >= 130 ? 'bg-green-600 text-white' : weekly >= 125 ? 'bg-yellow-400 text-foreground' : 'bg-destructive text-destructive-foreground')}>{grade}</div>
+            </section>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}
