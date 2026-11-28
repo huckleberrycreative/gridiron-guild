@@ -21,6 +21,8 @@ const p = (text: string): Block => ({ kind: 'p', text });
 const lead = (text: string): Block => ({ kind: 'lead', text });
 const sub = (text: string): Block => ({ kind: 'sub', text });
 const list = (items: string[]): Block => ({ kind: 'list', items });
+const subsectionId = (sectionId: string, text: string) =>
+  `${sectionId}-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
 
 const preamble: Section = {
   id: 'preamble',
@@ -310,10 +312,10 @@ const articleIII: Section = {
     ]),
     sub('Salary Cap'),
     p(
-      'Every year on the day of the Rookie Draft, Governors must submit rosters that adhere to one of the following criteria: any six players regardless of their salaries, or any nine players so long as the total budget is equal to or less than six hundred dollars.'
+      'Every year on the day of the Rookie Draft, Governors must submit rosters that adhere to one of the following criteria: any five players regardless of their salaries, or any seven players so long as the total budget is equal to or less than six hundred dollars.'
     ),
     p(
-      "Should a Governor submit a six-player roster that exceeds the salary cap, they must pay a fifty percent luxury tax in the form of additional league dues. Repeat offenders will pay the luxury tax according to their previous year's dues. Luxury tax offenders will be given nine dollars for their fall draft budget, the minimum allowable amount to fill their roster."
+      "Should a Governor submit a five-player roster that exceeds the salary cap, they must pay a fifty percent luxury tax in the form of additional league dues. Repeat offenders will pay the luxury tax according to their previous year's dues. Luxury tax offenders will be given nine dollars for their fall draft budget, the minimum allowable amount to fill their roster."
     ),
     sub('The Franchise Tag'),
     p(
@@ -415,13 +417,14 @@ const Rule = () => (
   </div>
 );
 
-const renderBlocks = (blocks: Block[]) =>
+const renderBlocks = (blocks: Block[], sectionId: string) =>
   blocks.map((block, i) => {
     if (block.kind === 'sub') {
       return (
         <h3
           key={i}
-          className="font-serif text-center text-sm md:text-base uppercase tracking-[0.35em] text-neutral-700 pt-6"
+          id={subsectionId(sectionId, block.text)}
+          className="scroll-mt-28 font-serif text-center text-sm md:text-base uppercase tracking-[0.35em] text-neutral-700 pt-6"
         >
           {block.text}
         </h3>
@@ -480,7 +483,7 @@ const Constitution = () => {
                   </div>
                   <ScrollArea className="h-[calc(100vh-220px)]">
                     <nav className="p-4 space-y-1">
-                      {sections.map((section, index) => (
+                      {sections.slice(0, 2).map((section, index) => (
                         <button
                           key={section.id}
                           onClick={() => scrollToSection(section.id)}
@@ -515,6 +518,57 @@ const Constitution = () => {
                           {amendment.title}
                         </button>
                       ))}
+
+                      {sections.slice(2).map((section, index) => (
+                        <div key={section.id} className="pt-3">
+                          <button
+                            onClick={() => scrollToSection(section.id)}
+                            className={cn(
+                              'w-full text-left px-3 py-2 text-sm transition-all font-serif',
+                              activeSection === section.id
+                                ? 'bg-neutral-300 text-black border-l-2 border-neutral-600'
+                                : 'text-neutral-600 hover:text-black hover:bg-neutral-200'
+                            )}
+                          >
+                            <span className="text-neutral-500 text-xs mr-2">{index + 2}.</span>
+                            {section.title}: {section.kicker}
+                          </button>
+                          <div className="ml-4 mt-1 space-y-1 border-l border-neutral-300 pl-2">
+                            {section.blocks.filter((block) => block.kind === 'sub').map((block) => {
+                              const id = subsectionId(section.id, block.text);
+                              return (
+                                <button
+                                  key={id}
+                                  onClick={() => scrollToSection(id)}
+                                  className={cn(
+                                    'w-full text-left px-2 py-1.5 text-xs transition-all font-serif',
+                                    activeSection === id
+                                      ? 'bg-neutral-300 text-black'
+                                      : 'text-neutral-500 hover:text-black hover:bg-neutral-200'
+                                  )}
+                                >
+                                  {block.text}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+
+                      <div className="my-4 border-t border-neutral-300 pt-4">
+                        <button
+                          onClick={() => scrollToSection('ratification')}
+                          className={cn(
+                            'w-full text-left px-3 py-2 text-sm transition-all font-serif',
+                            activeSection === 'ratification'
+                              ? 'bg-neutral-300 text-black border-l-2 border-neutral-600'
+                              : 'text-neutral-600 hover:text-black hover:bg-neutral-200'
+                          )}
+                        >
+                          <span className="text-neutral-500 text-xs mr-2">✦</span>
+                          Ratification &amp; Signatures
+                        </button>
+                      </div>
                     </nav>
                   </ScrollArea>
                 </div>
@@ -577,7 +631,7 @@ const Constitution = () => {
                             )}
                             <div className="w-32 h-px bg-gradient-to-r from-transparent via-neutral-400 to-transparent mx-auto mt-4" />
                           </div>
-                          <div className="space-y-6">{renderBlocks(section.blocks)}</div>
+                          <div className="space-y-6">{renderBlocks(section.blocks, section.id)}</div>
                         </motion.article>
                       ))}
 
@@ -651,13 +705,13 @@ const Constitution = () => {
                             )}
                             <div className="w-32 h-px bg-gradient-to-r from-transparent via-neutral-400 to-transparent mx-auto mt-4" />
                           </div>
-                          <div className="space-y-6">{renderBlocks(section.blocks)}</div>
+                          <div className="space-y-6">{renderBlocks(section.blocks, section.id)}</div>
                         </motion.article>
                       ))}
                     </div>
 
                     {/* Ratification */}
-                    <div className="mt-20 pt-12 border-t border-neutral-300 text-center">
+                    <div id="ratification" className="mt-20 scroll-mt-28 pt-12 border-t border-neutral-300 text-center">
                       <Flourish className="w-32 h-6 mx-auto mb-8 text-neutral-400" />
                       <p className="font-serif text-lg text-neutral-600 italic mb-6">
                         "In witness whereof, we have hereunto set our hands and seals"
