@@ -17,12 +17,19 @@ export default function FinancialPlanning() {
   const team = params.get('team') ?? '';
   const teams = useMemo(() => [...new Set(data.filter(p => p.teamId).map(p => p.fantasyTeam))].sort(), [data]);
   const roster = useMemo(() => data.filter(p => p.fantasyTeam === team && !p.practiceSquad)
-    .map(p => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, position: p.position, salary: money(p.salary2027), ppg: p.actualPpg ?? 0, locked: p.franchiseTag || !!p.mustKeep, tag: p.franchiseTag, must: !!p.mustKeep }))
+    .map(p => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, position: p.position, salary: money(p.salary2027), ppg: p.actualPpg ?? 0, activeTag: p.franchiseTag && money(p.salary2027) <= 100, locked: (p.franchiseTag && money(p.salary2027) <= 100) || !!p.mustKeep, must: !!p.mustKeep }))
     .sort((a, b) => b.salary - a.salary), [data, team]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   useEffect(() => { setPicked(new Set(roster.filter(r => r.locked).map(r => r.id))); }, [roster]);
 
-  const kept: (PlanPlayer & { tag: boolean })[] = roster.filter(r => picked.has(r.id));
+  const [tagged, setTagged] = useState<Set<string>>(new Set());
+  useEffect(() => { setTagged(new Set()); }, [roster]);
+  const tagsUsed = roster.filter(r => r.activeTag).length + tagged.size;
+  const toggleTag = (id: string) => {
+    setTagged(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+    if (!tagged.has(id)) setPicked(s => new Set(s).add(id));
+  };
+  const kept: PlanPlayer[] = roster.filter(r => picked.has(r.id)).map(r => tagged.has(r.id) ? { ...r, salary: 100 } : r);
   const total = kept.reduce((s, p) => s + p.salary, 0);
   const status = keeperStatus(kept.length, total);
   const budget = CAP_TOTAL - total;
@@ -50,7 +57,7 @@ export default function FinancialPlanning() {
         ) : (
           <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-2">
             <section className="rounded-lg border bg-card flex flex-col min-h-0">
-              <h2 className="px-3 py-2 border-b font-semibold">2026 Roster <span className="text-xs font-normal text-muted-foreground">(2027 salary · 2026 PPG)</span></h2>
+              <h2 className="px-3 py-2 border-b font-semibold">2026 Roster <span className="text-xs font-normal text-muted-foreground">(2027 salary · 2026 PPG) · Tags used {tagsUsed}/2</span></h2>
               <ul className="overflow-y-auto divide-y text-sm max-h-[60vh] lg:max-h-none">
                 {roster.map(p => (
                   <li key={p.id}>
@@ -58,11 +65,14 @@ export default function FinancialPlanning() {
                       <Checkbox checked={picked.has(p.id)} disabled={p.locked} onCheckedChange={() => toggle(p.id)} aria-label={p.name} />
                       <span className="w-8 text-xs font-bold text-muted-foreground">{p.position}</span>
                       <span className="flex-1 truncate">{p.name}</span>
-                      {p.tag && <span className="text-[10px] rounded bg-primary text-primary-foreground px-1">FT</span>}
+                      {p.activeTag ? <span className="text-[10px] rounded bg-primary text-primary-foreground px-1.5 py-0.5">FT</span> : (
+                        <button type="button" onClick={e => { e.preventDefault(); toggleTag(p.id); }} disabled={!tagged.has(p.id) && tagsUsed >= 2}
+                          aria-pressed={tagged.has(p.id)} aria-label={`Franchise tag ${p.name}`}
+                          className={cn('text-[10px] rounded border px-1.5 py-0.5 font-semibold', tagged.has(p.id) ? 'bg-primary text-primary-foreground border-primary' : 'text-muted-foreground hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed')}>FT</button>)}
                       {p.must && <span className="text-[10px] rounded bg-secondary text-secondary-foreground px-1 border">Must Keep</span>}
                       {p.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
                       <span className="w-12 text-right tabular-nums">{p.ppg.toFixed(1)}</span>
-                      <span className="w-12 text-right tabular-nums font-semibold">${p.salary}</span>
+                      <span className="w-16 text-right tabular-nums font-semibold">{tagged.has(p.id) ? <><s className="text-muted-foreground font-normal text-xs">${p.salary}</s> $100</> : `$${p.salary}`}</span>
                     </label>
                   </li>
                 ))}
