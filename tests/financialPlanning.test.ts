@@ -24,3 +24,13 @@ describe('financialPlanning', () => {
     expect(gradeFor(124.9)).toMatch(/Toilet Bowl/);
   });
 });
+import { blendProjection } from '../src/lib/financialPlanning';
+describe('2027 projection blend', () => {
+  it('weights 40/30/30 with full samples', () => {
+    expect(blendProjection({ ppg26: 20, gp26: 10, ppg25: 10, gp25: 17, dynasty: 10 })).toBeCloseTo(14);
+  });
+  it('discounts an injury-shortened season', () => {
+    const v = blendProjection({ ppg26: 7.7, gp26: 4, ppg25: 13.4, gp25: 16, dynasty: 13 });
+    expect(v).toBeGreaterThan(11);
+  });
+});

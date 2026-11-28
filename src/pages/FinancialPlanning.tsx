@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePlayerSalaries } from '@/hooks/usePlayerSalaries';
 import { getTeamLogo } from '@/components/TeamLogo';
 import { cn } from '@/lib/utils';
-import { BASELINE_DRAFT_BUDGET, CAP_TOTAL, gradeFor, keeperStatus, projectLineup, type PlanPlayer } from '@/lib/financialPlanning';
+import { BASELINE_DRAFT_BUDGET, CAP_TOTAL, gradeFor, keeperStatus, project2027, projectLineup, type PlanPlayer } from '@/lib/financialPlanning';
 
 const money = (s?: string) => { const n = Number(String(s ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
 
@@ -17,7 +17,7 @@ export default function FinancialPlanning() {
   const team = params.get('team') ?? '';
   const teams = useMemo(() => [...new Set(data.filter(p => p.teamId).map(p => p.fantasyTeam))].sort(), [data]);
   const roster = useMemo(() => data.filter(p => p.fantasyTeam === team && !p.practiceSquad)
-    .map(p => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, position: p.position, salary: money(p.salary2027), ppg: p.actualPpg ?? 0, activeTag: p.franchiseTag && money(p.salary2027) <= 100, locked: (p.franchiseTag && money(p.salary2027) <= 100) || !!p.mustKeep, must: !!p.mustKeep }))
+    .map(p => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, position: p.position, salary: money(p.salary2027), ppg: project2027(`${p.firstName} ${p.lastName}`, p.position, p.actualPpg, p.gamesPlayed), ppg26: p.actualPpg ?? 0, activeTag: p.franchiseTag && money(p.salary2027) <= 100, locked: (p.franchiseTag && money(p.salary2027) <= 100) || !!p.mustKeep, must: !!p.mustKeep }))
     .sort((a, b) => b.salary - a.salary), [data, team]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   useEffect(() => { setPicked(new Set(roster.filter(r => r.locked).map(r => r.id))); }, [roster]);
@@ -57,7 +57,7 @@ export default function FinancialPlanning() {
         ) : (
           <div className="flex-1 min-h-0 grid gap-3 lg:grid-cols-2">
             <section className="rounded-lg border bg-card flex flex-col min-h-0">
-              <h2 className="px-3 py-2 border-b font-semibold">2026 Roster <span className="text-xs font-normal text-muted-foreground">(2027 salary · 2026 PPG) · Tags used {tagsUsed}/2</span></h2>
+              <h2 className="px-3 py-2 border-b font-semibold">2026 Roster <span className="text-xs font-normal text-muted-foreground">(2027 salary · 2027 proj PPG) · Tags used {tagsUsed}/2</span></h2>
               <ul className="overflow-y-auto divide-y text-sm max-h-[60vh] lg:max-h-none">
                 {roster.map(p => (
                   <li key={p.id}>
@@ -71,7 +71,7 @@ export default function FinancialPlanning() {
                           className={cn('text-[10px] rounded border px-1.5 py-0.5 font-semibold', tagged.has(p.id) ? 'bg-primary text-primary-foreground border-primary' : 'text-muted-foreground hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed')}>FT</button>)}
                       {p.must && <span className="text-[10px] rounded bg-secondary text-secondary-foreground px-1 border">Must Keep</span>}
                       {p.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
-                      <span className="w-12 text-right tabular-nums">{p.ppg.toFixed(1)}</span>
+                      <span className="w-12 text-right tabular-nums" title={`2026 actual: ${p.ppg26.toFixed(1)}`}>{p.ppg.toFixed(1)}</span>
                       <span className="w-16 text-right tabular-nums font-semibold">{tagged.has(p.id) ? <><s className="text-muted-foreground font-normal text-xs">${p.salary}</s> $100</> : `$${p.salary}`}</span>
                     </label>
                   </li>

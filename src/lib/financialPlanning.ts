@@ -1,3 +1,4 @@
+import { PPG_2025, DYNASTY_POS_RANK, POSITION_CURVE_2025 } from '@/data/projectionInputs2027';
 export const CAP_TOTAL = 1000;
 export const SEVEN_KEEPER_LIMIT = 600;
 export const BASELINE_DRAFT_BUDGET = 400;
@@ -37,4 +38,40 @@ export function gradeFor(weekly: number) {
   if (weekly >= 130) return 'Contender';
   if (weekly >= 125) return 'Fringe';
   return "Welcome to Ruggable Orientation, You're Headed to the Toilet Bowl Because You're DooDoo";
+}
+
+
+export const normName = (n: string) =>
+  n.toLowerCase().replace(/-/g, ' ').replace(/[^a-z ]/g, '').split(/\s+/).filter(w => w && !['jr', 'sr', 'ii', 'iii', 'iv'].includes(w)).join(' ');
+
+/** PPG implied by a dynasty positional rank: the Nth-best 2025 average at that position. */
+export function dynastyImpliedPpg(position: string, rank: number | undefined) {
+  const curve = POSITION_CURVE_2025[position];
+  if (!curve || !rank) return null;
+  return curve[Math.min(rank, curve.length) - 1];
+}
+
+export type ProjectionInputs = { ppg26: number | null; gp26: number; ppg25: number | null; gp25: number; dynasty: number | null };
+
+/**
+ * 2027 projection blend: 2026 actual 40%, 2025 average 30%, dynasty-implied 30%.
+ * Each season's weight shrinks when a player has played under 8 games (injury-shortened
+ * samples), and missing inputs drop out with the remaining weights renormalised.
+ */
+export function blendProjection({ ppg26, gp26, ppg25, gp25, dynasty }: ProjectionInputs) {
+  const parts: [number | null, number][] = [
+    [ppg26, 0.4 * Math.min(1, gp26 / 8)],
+    [ppg25, 0.3 * Math.min(1, gp25 / 8)],
+    [dynasty, 0.3],
+  ];
+  const used = parts.filter(([v, w]) => v != null && w > 0) as [number, number][];
+  const wsum = used.reduce((s, [, w]) => s + w, 0);
+  if (!wsum) return ppg26 ?? 0;
+  return used.reduce((s, [v, w]) => s + v * w, 0) / wsum;
+}
+
+export function project2027(name: string, position: string, ppg26: number | null, gp26: number) {
+  const key = normName(name);
+  const [ppg25, gp25] = PPG_2025[key] ?? [null, 0];
+  return blendProjection({ ppg26, gp26, ppg25, gp25, dynasty: dynastyImpliedPpg(position, DYNASTY_POS_RANK[key]) });
 }
