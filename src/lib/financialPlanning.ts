@@ -12,21 +12,14 @@ const fits = (slot: string, pos: string) =>
   slot === 'OP' ? true : slot === 'FLEX' ? ['RB', 'WR', 'TE'].includes(pos) : slot === pos;
 
 /**
- * Graduated fall-draft scale. Rosters are 15 deep, so the draft fills open starting spots and bench spots.
- * Starters get 3x a bench spot's share of the budget. Baseline: 7 keepers, $400, 3 open starters + 5 bench.
- * Each 10% more (less) money per open starter than baseline moves those spots ±4%, clamped to 50%–170%.
+ * Graduated fall-draft scale tied only to budget vs the $400 baseline:
+ * $400 = replacement level (RB 11), $900 ≈ 1.5x (top-5/10 RB), $100 ≈ 0.77x (≈RB35). Linear between, clamped 0.6–1.6.
  */
-export const ROSTER_SIZE = 15;
-export const STARTER_WEIGHT = 3;
-const starterDollars = (budget: number, openStarters: number, kept: number) => {
-  const bench = Math.max(0, ROSTER_SIZE - kept - openStarters);
-  return (budget * STARTER_WEIGHT) / (STARTER_WEIGHT * openStarters + bench);
-};
-const BASELINE_PER_STARTER = starterDollars(BASELINE_DRAFT_BUDGET, 3, 7);
-export function draftMultiplier(budget: number, openStarters = 3, kept = 7) {
-  if (openStarters <= 0) return 1;
-  const per = starterDollars(budget, openStarters, kept);
-  return Math.min(1.7, Math.max(0.5, 1 + 0.4 * (per - BASELINE_PER_STARTER) / BASELINE_PER_STARTER));
+export function draftMultiplier(budget: number) {
+  const m = budget >= BASELINE_DRAFT_BUDGET
+    ? 1 + 0.5 * (budget - BASELINE_DRAFT_BUDGET) / 500
+    : 1 - 0.23 * (BASELINE_DRAFT_BUDGET - budget) / 300;
+  return Math.min(1.6, Math.max(0.6, m));
 }
 
 export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET): LineupSlot[] {
@@ -38,7 +31,7 @@ export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET
     if (p) used.add(p.id);
     return { slot, player: p ?? null };
   });
-  const mult = draftMultiplier(budget, filled.filter(f => !f.player).length, kept.length);
+  const mult = draftMultiplier(budget);
   return filled.map(f => ({ ...f, ppg: f.player ? f.player.ppg : REPLACEMENT_PPG[f.slot] * mult }));
 }
 

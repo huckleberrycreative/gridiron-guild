@@ -3,7 +3,7 @@ import { projectLineup, keeperStatus, gradeFor } from '../src/lib/financialPlann
 
 describe('financialPlanning', () => {
   it('fills empty slots with replacement level', () => {
-    const total = projectLineup([], 400 * 33 / 14).reduce((s, x) => s + x.ppg, 0);
+    const total = projectLineup([], 400).reduce((s, x) => s + x.ppg, 0);
     expect(total).toBe(16 + 11 * 2 + 9.5 * 2 + 10 * 3 + 16);
   });
   it('uses kept players above replacement', () => {
@@ -36,18 +36,10 @@ describe('2027 projection blend', () => {
 });
 import { draftMultiplier } from '../src/lib/financialPlanning';
 describe('fall draft budget scaling', () => {
-  it('is neutral at $400 and graduated above/below', () => {
+  it('is neutral at $400, above with more money, below with less', () => {
     expect(draftMultiplier(400)).toBe(1);
-    expect(draftMultiplier(900)).toBeGreaterThan(draftMultiplier(600));
-    expect(draftMultiplier(600)).toBeGreaterThan(1);
-    expect(draftMultiplier(100)).toBeLessThan(1);
-    expect(draftMultiplier(900, 3)).toBeGreaterThan(draftMultiplier(400, 3));
-    expect(draftMultiplier(100, 3)).toBeLessThan(1);
-    expect(draftMultiplier(400, 3)).toBe(1);
-  });
-  it('spreads budget across open spots so keeping nobody is not rewarded', () => {
-    expect(draftMultiplier(1000, 9, 0)).toBeLessThan(1.1);
-    expect(draftMultiplier(900, 3, 7)).toBeGreaterThan(1.4);
-    expect(draftMultiplier(200, 3, 7)).toBeLessThan(0.85);
+    expect(draftMultiplier(458)).toBeGreaterThan(1);
+    expect(11 * draftMultiplier(900)).toBeGreaterThan(16);
+    expect(11 * draftMultiplier(100)).toBeLessThan(9);
   });
 });
