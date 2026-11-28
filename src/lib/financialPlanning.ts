@@ -12,13 +12,15 @@ const fits = (slot: string, pos: string) =>
   slot === 'OP' ? true : slot === 'FLEX' ? ['RB', 'WR', 'TE'].includes(pos) : slot === pos;
 
 /**
- * Graduated fall-draft scale tied only to budget vs the $400 baseline:
- * $400 = replacement level (RB 11), $900 ≈ 1.5x (top-5/10 RB), $100 ≈ 0.77x (≈RB35). Linear between, clamped 0.6–1.6.
+ * Graduated fall-draft scale, spread across open starting spots. Baseline: $400 for 2 open starters ($200 each)
+ * = replacement level. Per spot, $450 ≈ 1.5x (top-5/10 RB), $50 ≈ 0.77x (≈RB35). Linear between, clamped 0.6–1.6.
  */
-export function draftMultiplier(budget: number) {
-  const m = budget >= BASELINE_DRAFT_BUDGET
-    ? 1 + 0.5 * (budget - BASELINE_DRAFT_BUDGET) / 500
-    : 1 - 0.23 * (BASELINE_DRAFT_BUDGET - budget) / 300;
+export const BASELINE_OPEN_STARTERS = 2;
+export function draftMultiplier(budget: number, openStarters = BASELINE_OPEN_STARTERS) {
+  if (openStarters <= 0) return 1;
+  const base = BASELINE_DRAFT_BUDGET / BASELINE_OPEN_STARTERS;
+  const per = budget / openStarters;
+  const m = per >= base ? 1 + 0.5 * (per - base) / 250 : 1 - 0.23 * (base - per) / 150;
   return Math.min(1.6, Math.max(0.6, m));
 }
 
@@ -31,7 +33,7 @@ export function projectLineup(kept: PlanPlayer[], budget = BASELINE_DRAFT_BUDGET
     if (p) used.add(p.id);
     return { slot, player: p ?? null };
   });
-  const mult = draftMultiplier(budget);
+  const mult = draftMultiplier(budget, filled.filter(f => !f.player).length);
   return filled.map(f => ({ ...f, ppg: f.player ? f.player.ppg : REPLACEMENT_PPG[f.slot] * mult }));
 }
 
@@ -72,6 +74,8 @@ export type ProjectionInputs = { ppg26: number | null; gp26: number; ppg25: numb
  * samples), and missing inputs drop out with the remaining weights renormalised.
  */
 export function blendProjection({ ppg26, gp26, ppg25, gp25, dynasty }: ProjectionInputs) {
+  // Breakout / new role: a full 2026 sample (8+ games) at least 25% above 2025 stands on its own.
+  if (ppg26 != null && gp26 >= 8 && ppg26 > 0 && (ppg25 == null || ppg26 >= ppg25 * 1.25)) return ppg26;
   const parts: [number | null, number][] = [
     [ppg26, 0.4 * Math.min(1, gp26 / 8)],
     [ppg25, 0.3 * Math.min(1, gp25 / 8)],

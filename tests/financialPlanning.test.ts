@@ -3,7 +3,7 @@ import { projectLineup, keeperStatus, gradeFor } from '../src/lib/financialPlann
 
 describe('financialPlanning', () => {
   it('fills empty slots with replacement level', () => {
-    const total = projectLineup([], 400).reduce((s, x) => s + x.ppg, 0);
+    const total = projectLineup([], 400 * 9 / 2).reduce((s, x) => s + x.ppg, 0);
     expect(total).toBe(16 + 11 * 2 + 9.5 * 2 + 10 * 3 + 16);
   });
   it('uses kept players above replacement', () => {
@@ -27,7 +27,7 @@ describe('financialPlanning', () => {
 import { blendProjection } from '../src/lib/financialPlanning';
 describe('2027 projection blend', () => {
   it('weights 40/30/30 with full samples', () => {
-    expect(blendProjection({ ppg26: 20, gp26: 10, ppg25: 10, gp25: 17, dynasty: 10 })).toBeCloseTo(14);
+    expect(blendProjection({ ppg26: 12, gp26: 10, ppg25: 10, gp25: 17, dynasty: 10 })).toBeCloseTo(10.8);
   });
   it('discounts an injury-shortened season', () => {
     const v = blendProjection({ ppg26: 7.7, gp26: 4, ppg25: 13.4, gp25: 16, dynasty: 13 });
@@ -37,9 +37,18 @@ describe('2027 projection blend', () => {
 import { draftMultiplier } from '../src/lib/financialPlanning';
 describe('fall draft budget scaling', () => {
   it('is neutral at $400, above with more money, below with less', () => {
-    expect(draftMultiplier(400)).toBe(1);
-    expect(draftMultiplier(458)).toBeGreaterThan(1);
-    expect(11 * draftMultiplier(900)).toBeGreaterThan(16);
-    expect(11 * draftMultiplier(100)).toBeLessThan(9);
+    expect(draftMultiplier(400, 2)).toBe(1);
+    expect(draftMultiplier(458, 2)).toBeGreaterThan(1);
+    expect(11 * draftMultiplier(900, 2)).toBeGreaterThan(16);
+    expect(11 * draftMultiplier(100, 2)).toBeLessThan(9);
+  });
+  it('spreads the budget across open starters', () => {
+    expect(draftMultiplier(966, 9)).toBeLessThan(1);
+    expect(draftMultiplier(400, 4)).toBeLessThan(1);
+  });
+});
+describe('breakout seasons', () => {
+  it('uses the 2026 average for a full-sample breakout', () => {
+    expect(blendProjection({ ppg26: 13.3, gp26: 10, ppg25: 3.4, gp25: 14, dynasty: 9.7 })).toBe(13.3);
   });
 });
