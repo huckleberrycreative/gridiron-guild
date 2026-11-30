@@ -345,7 +345,7 @@ const articleIV: Section = {
       'Starting week one of each season, teams are given one thousand dollars of Free Agent Auction Budget (FAAB) from which to allocate however they choose. After the initial waiver period every week (one day), all free agents are awarded for free on a first-come-first-serve basis.'
     ),
     p(
-      'Waivers are shut down at kickoff of Monday Night Football on Week Thirteen, the final week of our regular season. Teams must ride their roster throughout the playoffs, with no mercenary help on the way. Importantly, teams can activate practice squad members to their active rosters during the playoffs. But just as they cannot add players off of waivers during the playoffs, they also cannot add players to their practice squad.'
+      'Waivers are shut down at kickoff of Monday Night Football on Week Thirteen, the final week of our regular season. Teams must ride their roster throughout the playoffs, with no mercenary help on the way. Importantly, teams can activate practice squad members to their active rosters during the playoffs. While no team can add players off of waivers during the playoffs, they can add players to their practice squad.'
     ),
     p(
       'For purposes of salary manipulation, a team cannot reacquire a dropped member of their roster unless they first pass waivers. To be clear: this means a team cannot drop a player, immediately bid the highest amount, and reacquire them at a newly one dollar salary. They are allowed to drop any player at any time, and once all other teams have had a chance to bid on that player, without the dropping team bidding themselves, then they are free to be reacquired by any team.'
