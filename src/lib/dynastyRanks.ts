@@ -1,5 +1,6 @@
 import { ANNUAL_CAP, nextSeasonPpg, optimizeKeepers } from './keeperOptimizer';
 import { replacementLevels } from './draftReplacement';
+import { isInactiveTeam } from './inactiveTeams';
 export type DynastyInput = { id: string; name: string; position: string; ppg: number; s27: number; value: number; teamId: string | null; team: string; age: number | null; practiceSquad?: boolean; ft?: boolean };
 export const CAP = ANNUAL_CAP;
 const SIMS = 5000;
@@ -12,9 +13,12 @@ export function coreWeeklyComparison(ppw: number, cores: { ppw: number }[]) {
 }
 
 export function calculateDynastyRanks(rows: DynastyInput[]) {
-    const replacements = replacementLevels(rows.map(r => ({ ...r, ppg: nextSeasonPpg(r.ppg, r.position, r.age) })));
+    // Inactive franchises are excluded from the graded field and from the
+    // league-wide replacement baseline their lineups are compared against.
+    const activeRows = rows.filter((r) => !isInactiveTeam(r.team));
+    const replacements = replacementLevels(activeRows.map(r => ({ ...r, ppg: nextSeasonPpg(r.ppg, r.position, r.age) })));
     const byTeam = new Map<string, { name: string; players: P[] }>();
-    rows.forEach((r) => {
+    activeRows.forEach((r) => {
       if (!r.teamId) return;
       const t = byTeam.get(r.teamId) ?? { name: r.team, players: [] };
       t.players.push({ id: r.id, name: r.name, position: r.position, ppg: nextSeasonPpg(r.ppg, r.position, r.age), s27: r.s27, value: r.value, practiceSquad: r.practiceSquad, franchiseTag: !!r.ft && r.s27 === 100, tagEligible: !r.ft || r.s27 > 100 });

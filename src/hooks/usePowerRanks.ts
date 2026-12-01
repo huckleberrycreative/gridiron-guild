@@ -4,6 +4,7 @@ import { useActiveSeasonStandings } from '@/hooks/useLeagueData';
 import { useTradeValues } from '@/hooks/useTradeValues';
 import { useWeeklyScores } from '@/hooks/useWeeklyScores';
 import { useNflSchedule, emptySchedule } from '@/hooks/useNflSchedule';
+import { withoutInactiveTeams } from '@/lib/inactiveTeams';
 import { bestLineup, simulateSeason, rosterRisks, observedWeeklySd, actualPlayerPpg, actualRosterForecast, type SimTeam } from '@/lib/seasonSimulation';
 export { bestLineup, simulateSeason } from '@/lib/seasonSimulation';
 
@@ -173,7 +174,9 @@ export function usePowerRankRows(strengthModel: 'blended' | 'actual' = 'blended'
   }, []);
 
   const input = useMemo(() => {
-    if (!standings.length) return { weeksPlayed: 0, list: [] as { team: (typeof standings)[number]; roster: Asset[] }[] };
+    // Inactive franchises are excluded from the ranked field and the simulated league.
+    const activeStandings = withoutInactiveTeams(standings);
+    if (!activeStandings.length) return { weeksPlayed: 0, list: [] as { team: (typeof standings)[number]; roster: Asset[] }[] };
 
     const byTeam = new Map<string, PlayerSalaryWithDetails[]>();
     salaries.forEach((s) => {
@@ -187,7 +190,7 @@ export function usePowerRankRows(strengthModel: 'blended' | 'actual' = 'blended'
       0,
       Math.round(
         Math.max(
-          ...standings.map((t) => (t.avgPPW > 0 ? t.pointsFor / t.avgPPW : 0)),
+          ...activeStandings.map((t) => (t.avgPPW > 0 ? t.pointsFor / t.avgPPW : 0)),
           0
         )
       )
@@ -195,7 +198,7 @@ export function usePowerRankRows(strengthModel: 'blended' | 'actual' = 'blended'
 
     return {
       weeksPlayed,
-      list: standings.map((team) => {
+      list: activeStandings.map((team) => {
       const seen = new Set<string>();
       const roster: Asset[] = (byTeam.get(team.id) ?? [])
         .filter((s) => {
