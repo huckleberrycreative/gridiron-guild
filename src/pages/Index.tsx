@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, Crown, Skull, AlertTriangle, Eye, ChevronRight, Send } from 'lucide-react';
+import { Trophy, Crown, Skull, AlertTriangle, ChevronRight, Send } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,8 +23,11 @@ const Index = () => {
   const [newComment, setNewComment] = useState({ teamName: '', comment: '' });
   const [localComments, setLocalComments] = useState<Comment[]>(comments);
   const [showProjected, setShowProjected] = useState(false);
-  const { data: actualStandings = [] } = useActiveSeasonStandings();
-  const { data: projectedStandings = [] } = useActiveSeasonStandings(true);
+  const { data: actualAll = [] } = useActiveSeasonStandings();
+  const { data: projectedAll = [] } = useActiveSeasonStandings(true);
+  // American Lurkers are inactive and hidden from standings.
+  const actualStandings = actualAll.filter((t) => !/Lurkers/i.test(t.name));
+  const projectedStandings = projectedAll.filter((t) => !/Lurkers/i.test(t.name));
   const { data: projections = [] } = useProjectedScores();
   const hasProjections = projections.length > 0;
   const standings = showProjected && hasProjections ? projectedStandings : actualStandings;
@@ -50,7 +53,6 @@ const Index = () => {
   const playoffTeams = standings.slice(0, 4);
   const purgatoryTeam = standings[4];
   const toiletBowlTeams = standings.slice(5, 9);
-  const lurkerTeam = standings[9];
 
   // Get comments for the current recap
   const recapComments = localComments.filter((c) => c.recapId === latestRecap?.id);
@@ -308,23 +310,6 @@ const Index = () => {
                       />
                     ))}
                   </div>
-                </div>
-
-                {/* The Lurker Zone */}
-                <div className="p-4 bg-muted/50">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Eye size={16} className="text-muted-foreground" />
-                    <h3 className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      The Lurker Zone
-                    </h3>
-                  </div>
-                  {lurkerTeam && (
-                    <StandingsRow
-                      rank={10}
-                      team={lurkerTeam}
-                      variant="lurker"
-                    />
-                  )}
                 </div>
 
                 {/* View Full Standings Link */}

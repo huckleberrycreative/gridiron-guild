@@ -20,7 +20,9 @@ const RANKING_POINTS: Record<number, number> = {
 };
 
 const Standings = () => {
-  const { data: standings = [], isLoading, error } = useActiveSeasonStandings();
+  const { data: allStandings = [], isLoading, error } = useActiveSeasonStandings();
+  // American Lurkers are inactive and hidden from standings.
+  const standings = allStandings.filter((t) => !/Lurkers/i.test(t.name));
 
   const getPlayoffTier = (rank: number): 'playoff' | 'purgatory' | 'toilet' | 'lurker' => {
     if (rank <= 4) return 'playoff';
@@ -184,7 +186,7 @@ const Standings = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="mb-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+            className="mb-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             <div className="p-3 bg-gold/10 border border-gold/20 rounded-lg">
               <div className="flex items-center gap-2 mb-1">
@@ -206,13 +208,6 @@ const Standings = () => {
                 <span className="font-display font-bold text-sm text-loss">The Toilet Bowl, Presented by Ruggables™</span>
               </div>
               <p className="text-xs text-muted-foreground">Ranks 6-9</p>
-            </div>
-            <div className="p-3 bg-muted border border-border rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <Eye size={16} className="text-muted-foreground" />
-                <span className="font-display font-bold text-sm text-muted-foreground">The Lurker Zone</span>
-              </div>
-              <p className="text-xs text-muted-foreground">Rank 10</p>
             </div>
           </motion.div>
 
