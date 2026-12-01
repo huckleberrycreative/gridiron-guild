@@ -34,7 +34,9 @@ const rankStyle = (place: number, fieldSize: number) => {
 };
 
 const Season2026 = () => {
-  const { data: teams = [], isLoading: teamsLoading } = useTeams();
+  const { data: allTeams = [], isLoading: teamsLoading } = useTeams();
+  // American Lurkers are inactive and hidden from the season grid.
+  const teams = allTeams.filter((t) => !/Lurkers/i.test(t.name));
   const { data: actualScores = [], isLoading: scoresLoading } = useWeeklyScores();
   const { data: projections = [] } = useProjectedScores();
 
