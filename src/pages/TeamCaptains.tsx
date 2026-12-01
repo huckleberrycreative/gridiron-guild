@@ -33,12 +33,16 @@ const TeamCaptains = () => {
   const { data } = useQuery({
     queryKey: ['captains', SEASON_YEAR],
     queryFn: async () => {
-      const [salRes, pickRes, scoreRes, teamRes] = await Promise.all([
+      const [salRes, pickRes, teamRes] = await Promise.all([
         supabase.from('player_salaries').select('team_id, player_id, players(full_name, position)').not('team_id', 'is', null),
         supabase.from('captain_picks').select('id, week, team_id, player_id, locked').eq('season_year', SEASON_YEAR),
-        supabase.from('player_week_scores').select('week, player_id, points').eq('season_year', SEASON_YEAR),
         supabase.from('teams').select('id, name').order('name'),
       ]);
+      // Only fetch scores for captained players: the full table exceeds the 1,000-row API limit.
+      const pickedIds = [...new Set((pickRes.data || []).map((p: any) => p.player_id).filter(Boolean))];
+      const scoreRes = pickedIds.length
+        ? await supabase.from('player_week_scores').select('week, player_id, points').eq('season_year', SEASON_YEAR).in('player_id', pickedIds).limit(5000)
+        : { data: [] as any[] };
       const roster: RosterPlayer[] = (salRes.data || []).map((r: any) => ({
         id: r.player_id, teamId: r.team_id, name: r.players?.full_name ?? '?', position: r.players?.position ?? '',
       }));
