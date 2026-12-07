@@ -75,17 +75,27 @@ function stdDev(xs: number[]): number | null {
   return Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / xs.length);
 }
 
-/** Playoff teams take ranks 1..n by seed; everyone else follows by standings points, then wins, then PF. */
+/**
+ * Final finish: the commissioner's recorded order when present; otherwise champion, runner-up,
+ * remaining playoff teams by seed, then everyone else by standings points, wins and PF.
+ */
 export function seasonRows(season: SeasonHistory, weekly: WeeklyMap = WEEKLY_SCORES): SeasonRow[] {
   const seeds = new Map(season.playoffs.map((p) => [p.gov, p]));
-  const champion = season.playoffs.filter((p) => p.finalist).sort((a, b) => (b.final ?? 0) - (a.final ?? 0))[0]?.gov;
+  const finalists = season.playoffs.filter((p) => p.finalist).sort((a, b) => (b.final ?? 0) - (a.final ?? 0));
+  const champion = finalists[0]?.gov;
   const others = season.entries
     .filter((x) => !seeds.has(x.gov))
     .sort((a, b) => (b.ap ?? -1) - (a.ap ?? -1) || b.wins - a.wins || b.pf - a.pf);
-  const ordered = [
-    ...[...season.playoffs].sort((a, b) => a.seed - b.seed).map((p) => season.entries.find((x) => x.gov === p.gov)!),
-    ...others,
-  ];
+  const playoffOrder = season.inProgress
+    ? [...season.playoffs].sort((a, b) => a.seed - b.seed)
+    : [...finalists, ...season.playoffs.filter((p) => !p.finalist).sort((a, b) => a.seed - b.seed)];
+  const derived = [...playoffOrder.map((p) => season.entries.find((x) => x.gov === p.gov)!), ...others];
+  const ordered = season.finishOrder
+    ? [
+        ...season.finishOrder.map((g) => season.entries.find((x) => x.gov === g)).filter((x): x is NonNullable<typeof x> => Boolean(x)),
+        ...derived.filter((x) => !season.finishOrder!.includes(x.gov)),
+      ]
+    : derived;
   return ordered.map((x, i) => {
     const p = seeds.get(x.gov);
     const ties = x.ties ?? Math.max(0, season.weeks - x.wins - x.losses);

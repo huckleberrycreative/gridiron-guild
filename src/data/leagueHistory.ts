@@ -58,6 +58,8 @@ export interface SeasonHistory {
   entries: SeasonEntry[];
   playoffs: PlayoffEntry[];
   note?: string;
+  /** Official final finish order (champion first) from the commissioner's season sheet; overrides the derived order. */
+  finishOrder?: string[];
   /** Live season: no playoff results yet; excluded from finish and playoff career stats. */
   inProgress?: boolean;
 }
@@ -67,6 +69,7 @@ const e = (gov: string, team: string, wins: number, losses: number, ap: number |
 export const SEASONS: SeasonHistory[] = [
   {
     year: 2017, weeks: 13,
+    finishOrder: ['aicklen', 'hobart', 'ben', 'texas', 'carlos', 'matt', 'davis', 'weezy', 'curtis', 'dino', 'james', 'william', 'josh', 'johnny'],
     entries: [
       e('ben', 'I Will Never Win a Ring', 11, 2, 287, 1719),
       e('aicklen', 'MC Rove', 11, 2, 256, 1575),
@@ -92,6 +95,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2018, weeks: 13,
+    finishOrder: ['ben', 'dino', 'carlos', 'william', 'aicklen', 'hobart', 'james', 'johnny', 'josh', 'brett', 'weezy', 'kevin', 'matt', 'texas'],
     entries: [
       e('ben', 'Reign of Terror', 13, 0, 330, 2176),
       e('carlos', 'The Goofballs', 11, 2, 280, 1921),
@@ -117,6 +121,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2019, weeks: 13,
+    finishOrder: ['james', 'tyler', 'ben', 'carlos', 'josh', 'texas', 'william', 'dino', 'johnny', 'kevin', 'hobart', 'aicklen', 'brett', 'weezy'],
     entries: [
       e('ben', 'Ben Has Left the Chat', 13, 0, 326, 1864),
       e('tyler', 'Rookie Mistake', 11, 2, 256, 1637),
@@ -142,6 +147,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2020, weeks: 12, note: 'COVID season — 12 regular-season weeks.',
+    finishOrder: ['dino', 'carlos', 'aicklen', 'james', 'blake', 'johnny', 'brett', 'kevin', 'ben', 'william'],
     entries: [
       e('james', 'Asterisk Year (COVID)', 11, 1, 185, 1564),
       e('carlos', 'Thank You Dak', 8, 4, 144, 1365),
@@ -163,6 +169,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2021, weeks: 13,
+    finishOrder: ['dino', 'ben', 'carlos', 'blake', 'brett', 'jackson', 'james', 'william', 'aicklen', 'davis', 'johnny'],
     entries: [
       e('dino', 'Mary Washington Fire Ants', 11, 2, 219, 1822),
       e('ben', 'Wrong for the Right Reasons', 10, 3, 211, 1774),
@@ -186,6 +193,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2022, weeks: 13,
+    finishOrder: ['ben', 'johnny', 'william', 'james', 'aicklen', 'jackson', 'hobart', 'carlos', 'blake', 'dino'],
     entries: [
       e('johnny', "What's in the Baggy?", 13, 0, 220, 1843),
       e('ben', 'Wrong for the Right Reasons', 12, 1, 191, 1770),
@@ -208,6 +216,7 @@ export const SEASONS: SeasonHistory[] = [
   },
   {
     year: 2023, weeks: 13,
+    finishOrder: ['ben', 'aicklen', 'jackson', 'james', 'johnny', 'hobart', 'william', 'blake', 'dino', 'carlos'],
     entries: [
       e('ben', 'The Sylvan Park Forresters', 10, 3, 190, 1889.4),
       e('johnny', 'The American Lurkers', 10, 3, 170, 1681.1),

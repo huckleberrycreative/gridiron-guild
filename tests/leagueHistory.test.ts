@@ -36,6 +36,24 @@ test('an in-progress season adds record and points but not finishes or playoffs'
   expect(ben.seasons).toBe(10);
   expect(ben.wins).toBe(93);
   expect(ben.playoffs).toBe(8);
-  expect(ben.avgRank).toBe(2);
+  expect(ben.avgRank).toBe(2.6);
   expect(h.champions.length).toBe(9);
+});
+
+describe('commissioner sheet champions and finishes', () => {
+  const H = STATIC_HISTORY;
+  test('crowns the recorded champion each season', () => {
+    const champs = Object.fromEntries(H.champions.map((c) => [c.year, c.champion]));
+    expect(champs).toEqual({ 2017: 'aicklen', 2018: 'ben', 2019: 'james', 2020: 'dino', 2021: 'dino', 2022: 'ben', 2023: 'ben', 2024: 'ben', 2025: 'jackson' });
+  });
+  test('counts career titles', () => {
+    const t = Object.fromEntries(H.careers.map((c) => [c.slug, c.titles]));
+    expect([t.ben, t.dino, t.james, t.aicklen, t.jackson, t.carlos]).toEqual([4, 2, 1, 1, 1, 0]);
+  });
+  test('uses the sheet finish order', () => {
+    const r2023 = H.rows.filter((r) => r.year === 2023).map((r) => r.gov);
+    expect(r2023.slice(0, 5)).toEqual(['ben', 'aicklen', 'jackson', 'james', 'johnny']);
+    const r2017 = H.rows.filter((r) => r.year === 2017).map((r) => r.gov);
+    expect(r2017.slice(0, 4)).toEqual(['aicklen', 'hobart', 'ben', 'texas']);
+  });
 });
