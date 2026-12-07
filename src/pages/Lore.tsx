@@ -62,44 +62,29 @@ const Lore = () => (
           </p>
         </motion.div>
 
-        <div className="bg-card border border-border rounded-lg p-4 mb-8 overflow-x-auto">
-          <div className="flex items-center gap-2 mb-3">
-            <Trophy className="text-gold" size={18} />
-            <h2 className="font-display font-bold text-sm uppercase tracking-wider">Champions</h2>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
-                <th className="py-2 pr-3">Year</th><th className="py-2 pr-3">Champion</th><th className="py-2 pr-3">Score</th><th className="py-2 pr-3">Runner-up</th><th className="py-2 pr-3">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {VIEWS.map((v) => (
-                <tr key={v.year} className="border-b border-border/50">
-                  <td className="py-2 pr-3 font-bold text-accent">{v.year}</td>
-                  <td className="py-2 pr-3"><span className="font-semibold">{v.champion.name}</span> <span className="text-muted-foreground">· #{v.champion.seed} {v.champion.team}</span></td>
-                  <td className="py-2 pr-3 font-mono">{f1(v.champion.final ?? 0)}</td>
-                  <td className="py-2 pr-3">{v.runnerUp.name} <span className="text-muted-foreground">· #{v.runnerUp.seed}</span></td>
-                  <td className="py-2 pr-3 font-mono">{f1(v.runnerUp.final ?? 0)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="flex items-center gap-2 mb-3">
+          <Trophy className="text-gold" size={18} />
+          <h2 className="font-display font-bold text-sm uppercase tracking-wider">Champions</h2>
+          <span className="text-xs text-muted-foreground">· click a season to see its full playoffs</span>
         </div>
-
-        <Accordion type="single" collapsible className="space-y-4">
+        <div className="hidden md:grid grid-cols-[4rem_1fr_5rem_1fr_5rem_5rem_1.5rem] gap-3 px-4 pb-2 text-xs uppercase tracking-wider text-muted-foreground">
+          <span>Year</span><span>Champion</span><span>Score</span><span>Runner-up</span><span>Score</span><span>Margin</span><span />
+        </div>
+        <Accordion type="single" collapsible className="border border-border rounded-lg divide-y divide-border bg-card">
           {VIEWS.map((v) => (
-            <AccordionItem key={v.year} value={`season-${v.year}`} className="bg-card rounded-lg border border-border overflow-hidden">
-              <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-accent/5">
-                <div className="flex items-center gap-4 text-left">
-                  <span className="font-display text-2xl font-bold text-accent">{v.year}</span>
-                  <div>
-                    <span className="font-semibold block">Champion: {v.champion.name}</span>
-                    <span className="text-sm text-muted-foreground">{v.champion.team} · def. {v.runnerUp.name} {f1(v.champion.final ?? 0)}–{f1(v.runnerUp.final ?? 0)}</span>
-                  </div>
+            <AccordionItem key={v.year} value={`season-${v.year}`} className="border-0 overflow-hidden">
+              <AccordionTrigger className="px-4 py-2.5 hover:no-underline hover:bg-accent/5 text-sm">
+                <div className="grid grid-cols-[3.5rem_1fr_4.5rem] md:grid-cols-[4rem_1fr_5rem_1fr_5rem_5rem] gap-x-3 gap-y-0.5 text-left items-center w-full font-normal">
+                  <span className="font-bold text-accent">{v.year}</span>
+                  <span><span className="font-semibold">{v.champion.name}</span> <span className="text-muted-foreground">· #{v.champion.seed} {v.champion.team}</span></span>
+                  <span className="font-mono">{f1(v.champion.final ?? 0)}</span>
+                  <span className="hidden md:inline">{v.runnerUp.name} <span className="text-muted-foreground">· #{v.runnerUp.seed}</span></span>
+                  <span className="hidden md:inline font-mono">{f1(v.runnerUp.final ?? 0)}</span>
+                  <span className="hidden md:inline font-mono text-green-700">+{f1((v.champion.final ?? 0) - (v.runnerUp.final ?? 0))}</span>
+                  <span className="md:hidden col-start-2 col-span-2 text-xs text-muted-foreground">def. {v.runnerUp.name} {f1(v.runnerUp.final ?? 0)} · +{f1((v.champion.final ?? 0) - (v.runnerUp.final ?? 0))}</span>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="px-6 pb-6">
+              <AccordionContent className="px-4 pb-6 border-t border-border">
                 <div className="space-y-6 pt-4">
                   <div>
                     <h2 className="font-display font-bold text-sm uppercase tracking-wider text-muted-foreground mb-2">Season Summary</h2>
