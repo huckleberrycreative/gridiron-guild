@@ -30,13 +30,18 @@ function Logo({ name, size = 'h-7 w-7' }: { name: string; size?: string }) {
   return src ? <img src={src} alt="" className={cn(size, 'object-contain shrink-0')} /> : <div className={cn(size, 'rounded-full bg-muted shrink-0')} />;
 }
 
-function Slot({ week, cell }: { week: number; cell?: Cell }) {
+function Slot({ week, cell, projected }: { week: number; cell?: Cell; projected?: number }) {
   return (
     <div className={cn('rounded border px-2 py-1 text-center', cell?.final ? 'bg-card' : cell ? 'border-amber-500 bg-amber-50' : 'border-dashed bg-muted/40')}>
       <div className="text-[10px] uppercase tracking-wide text-muted-foreground flex items-center justify-center gap-1">
         Wk {week}{cell && !cell.final && <><Radio className="h-3 w-3 text-amber-600" />Live</>}
       </div>
       <div className="font-bold tabular-nums">{cell ? f1(cell.score) : '—'}</div>
+      {projected != null && (
+        <div className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
+          Proj. <span className="font-semibold text-foreground">{f1(projected)}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -67,7 +72,8 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
         if (fin) known[w] = { score: fin.score, final: true };
         else if (p && p.live != null) known[w] = { score: p.live, final: false, projected: p.projected };
       });
-      return { team: t, seed, rule, mean, sd, known, pairAvg: rollingPairAverage(reg, rule) };
+      const projectedWeek14 = proj.data?.find(s => s.teamId === t.id && s.week === 14)?.projected;
+      return { team: t, seed, rule, mean, sd, known, projectedWeek14, pairAvg: rollingPairAverage(reg, rule) };
     });
     const odds = teams.length >= 2 ? simulateOdds(teams.map((t): SimTeam => ({ id: t.team.id, rule: t.rule, mean: t.mean, sd: t.sd, known: t.known }))) : [];
     const w14Done = teams.length > 0 && teams.every(t => t.known[14]?.final);
@@ -117,14 +123,14 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
                 {rows.map(r => (
                   <div key={r.team.id} className={cn('rounded-lg border-2 p-3',
                     r.eliminated ? 'border-destructive/40 bg-destructive/5 opacity-70' : roundDone ? 'border-green-600 bg-green-50' : 'border-border bg-card')}>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                       <span className="text-xs font-bold text-muted-foreground w-6">#{r.seed}</span>
                       <Logo name={r.team.name} />
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
                         <div className="font-semibold truncate">{r.team.name}</div>
                         <div className="text-xs text-muted-foreground">{RULE_LABEL[r.rule]}</div>
                       </div>
-                      <div className="grid grid-cols-2 gap-1 w-32"><Slot week={14} cell={r.known[14]} /><Slot week={15} cell={r.known[15]} /></div>
+                      <div className="grid grid-cols-2 gap-1 w-32 shrink-0"><Slot week={14} cell={r.known[14]} projected={r.projectedWeek14} /><Slot week={15} cell={r.known[15]} /></div>
                       <div className="w-16 text-right">
                         <div className="text-[10px] uppercase text-muted-foreground">{roundDone ? 'Final' : w14Done ? 'Proj.' : 'Avg'}</div>
                         <div className="text-lg font-bold tabular-nums">{r.current != null ? f1(r.current) : r.pairAvg != null ? f1(r.pairAvg) : '—'}</div>

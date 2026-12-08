@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add current Week 14 projections to both live playoff brackets
+- [x] Verify all nine teams’ projections on desktop and phones
+
 - [x] Unlist both simulators from menus while preserving their pages
 - [x] Freeze homepage 2026 regular-season standings and remove projections
 - [x] Verify final totals and desktop/mobile menus
