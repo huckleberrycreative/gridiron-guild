@@ -11,8 +11,8 @@ import { comments, Comment } from '@/data/leagueData';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { TeamLogo } from '@/components/TeamLogo';
-import { TeamWithStandings, useActiveSeasonStandings } from '@/hooks/useLeagueData';
-import { useProjectedScores } from '@/hooks/useProjectedScores';
+import { TeamWithStandings } from '@/hooks/useLeagueData';
+import { regularSeason2026Standings } from '@/data/regularSeason2026';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -22,15 +22,7 @@ const fadeInUp = {
 const Index = () => {
   const [newComment, setNewComment] = useState({ teamName: '', comment: '' });
   const [localComments, setLocalComments] = useState<Comment[]>(comments);
-  const [showProjected, setShowProjected] = useState(false);
-  const { data: actualAll = [] } = useActiveSeasonStandings();
-  const { data: projectedAll = [] } = useActiveSeasonStandings(true);
-  // American Lurkers are inactive and hidden from standings.
-  const actualStandings = actualAll.filter((t) => !/Lurkers/i.test(t.name));
-  const projectedStandings = projectedAll.filter((t) => !/Lurkers/i.test(t.name));
-  const { data: projections = [] } = useProjectedScores();
-  const hasProjections = projections.length > 0;
-  const standings = showProjected && hasProjections ? projectedStandings : actualStandings;
+  const standings = regularSeason2026Standings;
 
   // Fetch latest published recap from database
   const { data: latestRecap, isLoading: recapLoading } = useQuery({
@@ -225,34 +217,8 @@ const Index = () => {
               <div className="bg-card border border-border rounded-lg overflow-hidden shadow-lg">
                 <div className="bg-primary p-4">
                   <h2 className="font-display text-lg font-bold text-primary-foreground text-center">
-                    LEAGUE STANDINGS
+                    2026 Regular Season Standings
                   </h2>
-                  {hasProjections && (
-                    <div className="mt-3 grid grid-cols-2 rounded-md bg-primary-foreground/10 p-0.5 text-[11px] font-bold uppercase tracking-wider">
-                      {[
-                        { v: false, label: 'Current' },
-                        { v: true, label: 'Projected' },
-                      ].map((o) => (
-                        <button
-                          key={o.label}
-                          type="button"
-                          onClick={() => setShowProjected(o.v)}
-                          className={`rounded px-2 py-1 transition-colors ${
-                            showProjected === o.v
-                              ? 'bg-primary-foreground text-primary'
-                              : 'text-primary-foreground/80 hover:text-primary-foreground'
-                          }`}
-                        >
-                          {o.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {showProjected && hasProjections && (
-                    <p className="mt-2 text-center text-[10px] text-primary-foreground/80">
-                      If Week {projections[0].week} ESPN projections stand
-                    </p>
-                  )}
                 </div>
 
                 {/* If the Playoffs Started Tomorrow */}
@@ -260,7 +226,7 @@ const Index = () => {
                   <div className="flex items-center gap-2 mb-3">
                     <Trophy size={16} className="text-gold" />
                     <h3 className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      If the Playoffs Started Tomorrow
+                      Playoff Seeds 1–4
                     </h3>
                   </div>
                   <div className="space-y-2">

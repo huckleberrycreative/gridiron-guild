@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Unlist both simulators from menus while preserving their pages
+- [x] Freeze homepage 2026 regular-season standings and remove projections
+- [x] Verify final totals and desktop/mobile menus
+
 - [x] Include fall-draft replacement players in next-season keeper optimization and trade scoring
 - [x] Show completed lineup estimates and verify five/seven keeper comparisons
 
