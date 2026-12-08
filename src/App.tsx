@@ -28,6 +28,7 @@ import Season2025 from "./pages/Season2025";
 import Season2026 from "./pages/Season2026";
 import FinancialPlanning from "./pages/FinancialPlanning";
 import PlayoffSimulator, { ToiletBowlSimulator } from "./pages/PlayoffSimulator";
+import LivePlayoffs, { ToiletBowlLive } from "./pages/LivePlayoffs";
 import RivalryWeek from "./pages/RivalryWeek";
 import RookieDraft from "./pages/RookieDraft";
 import OfficialRosters2026 from "./pages/OfficialRosters2026";
@@ -91,6 +92,8 @@ const App = () => (
               <Route path="/season-2025" element={<Season2025 />} />
               <Route path="/season-2026" element={<Season2026 />} />
               <Route path="/financial-planning" element={<FinancialPlanning />} />
+              <Route path="/the-actual-playoffs" element={<LivePlayoffs />} />
+              <Route path="/toilet-bowl" element={<ToiletBowlLive />} />
               <Route path="/playoff-simulator" element={<PlayoffSimulator />} />
               <Route path="/toilet-bowl-simulator" element={<ToiletBowlSimulator />} />
               <Route path="/rivalry-week" element={<RivalryWeek />} />

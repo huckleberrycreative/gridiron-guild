@@ -1,0 +1,26 @@
+import { describe, it, expect } from 'vitest';
+import { applyRule, playoffRule, toiletRule, rollingPairAverage, neededSecondWeek, roundRange, mathematicallyEliminated } from '@/lib/livePlayoffs';
+
+describe('live playoffs', () => {
+  it('assigns seed rules', () => {
+    expect([1, 2, 3, 4, 5].map(playoffRule)).toEqual(['best', 'best', 'average', 'average', 'lowest']);
+    expect([6, 7, 8, 9].map(toiletRule)).toEqual(['best', 'best', 'average', 'average']);
+  });
+  it('averages rolling week pairs with the seed rule', () => {
+    const w = [{ week: 1, score: 100 }, { week: 2, score: 140 }, { week: 3, score: 120 }];
+    expect(rollingPairAverage(w, 'best')).toBe(140);
+    expect(rollingPairAverage(w, 'lowest')).toBe(110);
+    expect(rollingPairAverage(w, 'average')).toBe(125);
+  });
+  it('computes the week 15 score needed for a target', () => {
+    expect(neededSecondWeek('best', 120, 138)).toBe(138);
+    expect(neededSecondWeek('average', 130, 150.8)).toBeCloseTo(171.6);
+    expect(neededSecondWeek('lowest', 125, 150.8)).toBeNull();
+  });
+  it('eliminates a team once two others are guaranteed above its ceiling', () => {
+    const r = [roundRange('best', 120), roundRange('best', 130), roundRange('lowest', 110)];
+    expect(mathematicallyEliminated(r, 2)).toBe(true);
+    expect(mathematicallyEliminated(r, 0)).toBe(false);
+    expect(applyRule('lowest', 125, 160)).toBe(125);
+  });
+});

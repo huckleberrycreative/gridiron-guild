@@ -85,11 +85,12 @@ export function useActiveSeasonStandings(includeProjected = false) {
       if (weeklyError) throw weeklyError;
       if (standingsError) throw standingsError;
 
-      let weekly: any[] = weeklyRaw || [];
+      // Standings are regular-season only; playoff weeks (14+) never change seeding.
+      let weekly: any[] = (weeklyRaw || []).filter((r: any) => r.week <= 13);
       if (includeProjected && proj?.length) {
         const finalWeeks = new Set(weekly.map((r) => r.week));
         const extra = proj
-          .filter((p: any) => !finalWeeks.has(p.week))
+          .filter((p: any) => p.week <= 13 && !finalWeeks.has(p.week))
           .map((p: any) => ({ week: p.week, team_id: p.team_id, score: Number(p.projected) }));
         weekly = [...weekly, ...extra];
       }

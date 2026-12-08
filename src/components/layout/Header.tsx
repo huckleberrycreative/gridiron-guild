@@ -74,6 +74,8 @@ const navLinks: NavItem[] = [
     label: '2026 Season',
     children: [
       { href: '/season-2026', label: 'Season Overview', description: 'Standings, scores and weekly grid' },
+      { href: '/the-actual-playoffs', label: 'The Actual Playoffs', description: 'Live Weeks 14-17 bracket and odds' },
+      { href: '/toilet-bowl', label: 'The Toilet Bowl, Sponsored by Ruggable™', description: 'Live seeds 6-9 consolation bracket' },
       { href: '/playoff-simulator', label: 'Playoff Simulator', description: 'Spin a Weeks 14-17 playoff run' },
       { href: '/toilet-bowl-simulator', label: 'Toilet Bowl Simulator', description: 'Spin the seeds 6-9 consolation bracket' },
     ],

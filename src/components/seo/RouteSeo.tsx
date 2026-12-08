@@ -89,6 +89,14 @@ const routeMeta: Record<string, RouteMeta> = {
     title: "2026 Season — Men's League Fantasy Football",
     description: "Live 2026 Men's League rosters, fall draft budgets, and the countdown to the fall draft.",
   },
+  '/the-actual-playoffs': {
+    title: "The Actual Playoffs — Men's League Fantasy Football",
+    description: "Live Men's League playoff bracket with target scores and odds.",
+  },
+  '/toilet-bowl': {
+    title: "The Toilet Bowl, Sponsored by Ruggable™ — Men's League",
+    description: "Live Men's League Toilet Bowl bracket for seeds 6-9.",
+  },
   '/toilet-bowl-simulator': {
     title: "Toilet Bowl Simulator — Men's League Fantasy Football",
     description: "Simulate the Men's League seeds 6-9 Toilet Bowl from current rosters and projections.",
