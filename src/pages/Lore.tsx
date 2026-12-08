@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
+import { Annals } from '@/components/history/Annals';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Trophy, Check, X, ListOrdered, HeartCrack } from 'lucide-react';
 import { STATIC_HISTORY, governor, ordinal, type SeasonRow } from '@/lib/leagueHistory';
@@ -179,6 +180,7 @@ const Lore = () => (
             </AccordionItem>
           ))}
         </Accordion>
+        <Annals />
       </div>
     </section>
   </Layout>
