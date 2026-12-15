@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Week-two semifinal layout on The Actual Playoffs only (Toilet Bowl unchanged): clubhouse boxes, to-beat bars, RIP gravestone
+- [x] ESPN refresh splits two-week playoff rounds into separate weeks
+
 - [x] Add current Week 14 projections to both live playoff brackets
 - [x] Verify all nine teams’ projections on desktop and phones
 

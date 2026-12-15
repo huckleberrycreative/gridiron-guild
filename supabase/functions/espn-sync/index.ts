@@ -409,15 +409,23 @@ Deno.serve(async (req) => {
     // --- weekly scores ---
     let weeksSynced = 0;
     const scoreRows: any[] = [];
+    // Playoff matchup periods span two NFL weeks; ESPN splits them in pointsByScoringPeriod.
+    const matchupPeriods: Record<string, number[]> = league.settings?.scheduleSettings?.matchupPeriods ?? {};
+    const periodsOf = (id: number): number[] => matchupPeriods[String(id)] ?? [id];
+    const nowSp: number = league.scoringPeriodId ?? 1;
     for (const m of league.schedule ?? []) {
-      const week: number = m.matchupPeriodId;
-      if (!week || m.winner === 'UNDECIDED') continue;
-      for (const side of [m.home, m.away]) {
-        if (!side) continue;
-        const teamId = teamIdByEspn.get(side.teamId);
-        const score = side.totalPoints;
-        if (!teamId || typeof score !== 'number' || score <= 0) continue;
-        scoreRows.push({ season_year: SEASON, week, team_id: teamId, score });
+      if (!m.matchupPeriodId) continue;
+      const sps = periodsOf(m.matchupPeriodId);
+      const decided = m.winner !== 'UNDECIDED';
+      for (const week of sps) {
+        if (!decided && (sps.length === 1 || week >= nowSp)) continue;
+        for (const side of [m.home, m.away]) {
+          if (!side) continue;
+          const teamId = teamIdByEspn.get(side.teamId);
+          const score = sps.length === 1 ? side.totalPoints : side.pointsByScoringPeriod?.[String(week)];
+          if (!teamId || typeof score !== 'number' || score <= 0) continue;
+          scoreRows.push({ season_year: SEASON, week, team_id: teamId, score });
+        }
       }
     }
     if (scoreRows.length) {
@@ -434,6 +442,9 @@ Deno.serve(async (req) => {
       const finalWeeks = new Set(scoreRows.map((r) => r.week));
       const curPeriod: number = league.status?.currentMatchupPeriod ?? league.scoringPeriodId ?? 1;
       const scoringPeriod: number = league.scoringPeriodId ?? curPeriod;
+      const curSps = periodsOf(curPeriod);
+      // The NFL week being played now (differs from the matchup period in two-week playoff rounds).
+      const projWeek: number = curSps.includes(nowSp) ? nowSp : curPeriod;
       // Roster-based fallback: starters' actual points if any, else ESPN's weekly projection
       const rosterProj = new Map<number, number>();
       for (const t of league.teams ?? []) {
@@ -455,21 +466,23 @@ Deno.serve(async (req) => {
       }
       const projRows: any[] = [];
       for (const m of league.schedule ?? []) {
-        if (m.matchupPeriodId !== curPeriod || m.winner !== 'UNDECIDED' || finalWeeks.has(curPeriod)) continue;
+        if (m.matchupPeriodId !== curPeriod || m.winner !== 'UNDECIDED' || finalWeeks.has(projWeek)) continue;
         for (const side of [m.home, m.away]) {
           if (!side) continue;
           const teamId = teamIdByEspn.get(side.teamId);
           if (!teamId) continue;
-          const projected = side.totalProjectedPointsLive ?? rosterProj.get(side.teamId) ?? 0;
-          const live = side.totalPointsLive ?? side.totalPoints ?? null;
+          const multi = curSps.length > 1;
+          const banked = multi ? curSps.filter((w) => w < projWeek).reduce((a, w) => a + (side.pointsByScoringPeriod?.[String(w)] ?? 0), 0) : 0;
+          const projected = side.totalProjectedPointsLive != null ? side.totalProjectedPointsLive - banked : rosterProj.get(side.teamId) ?? 0;
+          const live = multi ? side.pointsByScoringPeriod?.[String(projWeek)] ?? 0 : side.totalPointsLive ?? side.totalPoints ?? null;
           if (!projected) continue;
-          projRows.push({ season_year: SEASON, week: curPeriod, team_id: teamId, projected, live_score: live, updated_at: new Date().toISOString() });
+          projRows.push({ season_year: SEASON, week: projWeek, team_id: teamId, projected, live_score: live, updated_at: new Date().toISOString() });
         }
       }
       // Fill in any mapped team missing from the schedule (bye, final matchup, or
       // ESPN omitting live projections) using the roster-based fallback so all ten
       // franchises appear in the projected grid.
-      if (!finalWeeks.has(curPeriod)) {
+      if (!finalWeeks.has(projWeek)) {
         const covered = new Set(projRows.map((r) => r.team_id));
         // Season-average fallback for teams ESPN omits from the roster/scoreboard
         // payload (empty roster entries and no live projection).
@@ -492,15 +505,15 @@ Deno.serve(async (req) => {
           if (covered.has(teamId)) continue;
           const projected = rosterProj.get(espnId) || seasonAvg(teamId);
           if (!projected) continue;
-          projRows.push({ season_year: SEASON, week: curPeriod, team_id: teamId, projected, live_score: null, updated_at: new Date().toISOString() });
+          projRows.push({ season_year: SEASON, week: projWeek, team_id: teamId, projected, live_score: null, updated_at: new Date().toISOString() });
         }
       }
       // Clear stale projections (finished weeks) then save current
-      await admin.from('projected_weekly_scores').delete().eq('season_year', SEASON).neq('week', projRows.length ? curPeriod : -1);
+      await admin.from('projected_weekly_scores').delete().eq('season_year', SEASON).neq('week', projRows.length ? projWeek : -1);
       if (projRows.length) {
         const { error: pErr } = await admin.from('projected_weekly_scores').upsert(projRows, { onConflict: 'season_year,week,team_id' });
         if (pErr) console.error('projected upsert', pErr);
-        else projectedWeek = curPeriod;
+        else projectedWeek = projWeek;
       }
     }
 

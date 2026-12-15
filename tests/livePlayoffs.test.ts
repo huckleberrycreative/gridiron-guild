@@ -23,4 +23,9 @@ describe('live playoffs', () => {
     expect(mathematicallyEliminated(r, 0)).toBe(false);
     expect(applyRule('lowest', 125, 160)).toBe(125);
   });
+  it('gives an averaging seed the week 15 score needed to pass a clubhouse score', () => {
+    // Banked 100 in Week 14; a rival sitting on 150 means averaging 150 → 200 needed.
+    expect(neededSecondWeek('average', 100, 150)).toBe(200);
+    expect(neededSecondWeek('average', 152.22, 158.18)).toBeCloseTo(164.14);
+  });
 });
