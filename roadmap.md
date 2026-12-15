@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Toilet Bowl week two: Kats in the final with their clubhouse score, other three in a horse race to "Glory"
+
 - [x] Week-two semifinal layout on The Actual Playoffs only (Toilet Bowl unchanged): clubhouse boxes, to-beat bars, RIP gravestone
 - [x] ESPN refresh splits two-week playoff rounds into separate weeks
 

@@ -9,7 +9,7 @@ import { isInactiveTeam } from '@/lib/inactiveTeams';
 import { GOVERNORS } from '@/data/leagueHistory';
 import { cn } from '@/lib/utils';
 import {
-  HISTORIC_TARGET, applyRule, mathematicallyEliminated, neededSecondWeek, playoffRule, rollingPairAverage,
+  HISTORIC_TARGET, applyRule, mathematicallyEliminated, neededSecondWeek, playoffRule, raceStandings, rollingPairAverage,
   roundRange, simulateOdds, toiletRule, type Rule, type SimTeam,
 } from '@/lib/livePlayoffs';
 
@@ -71,6 +71,61 @@ function ToBeatBar({ label, target, value }: { label: string; target: number; va
         <span className="absolute left-0 text-muted-foreground">0</span>
         <span className="absolute -translate-x-1/2" style={{ left: `${MARK}%` }}>{f1(target)}</span>
       </div>
+    </div>
+  );
+}
+
+type RaceLane = { id: string; seed: number; name: string; rule: Rule; w14: number; live: number; liveProj?: number; current: number; projected: number; odds: number };
+const GLORY = 90; // finish line sits at 90% of the track
+
+/** Horse-race view of the teams still fighting for the last final spot. */
+function HorseRace({ lanes, finish }: { lanes: RaceLane[]; finish: number }) {
+  const leader = lanes[0];
+  return (
+    <div className="rounded-lg border-2 border-border bg-card p-3 sm:p-4" data-testid="horse-race">
+      <div className="relative h-6 text-xs font-black uppercase tracking-widest">
+        <span className="absolute left-0 text-muted-foreground font-semibold">Start</span>
+        <span className="absolute -translate-x-1/2 whitespace-nowrap text-primary" style={{ left: `${GLORY}%` }}>🏁 Glory</span>
+      </div>
+      <div className="space-y-4">
+        {lanes.map((l, i) => {
+          const pos = Math.min(100, Math.max(9, (l.current / finish) * GLORY));
+          return (
+            <div key={l.id} data-testid="race-lane">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-muted-foreground w-6">#{l.seed}</span>
+                <Logo name={l.name} size="h-6 w-6" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold truncate">{l.name}</div>
+                  <div className="text-xs text-muted-foreground">{RULE_LABEL[l.rule]}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] uppercase text-muted-foreground">{i === 0 ? 'Leading' : `Back ${f1(leader.current - l.current)}`}</div>
+                  <div className="text-lg font-bold tabular-nums">{f1(l.current)}</div>
+                </div>
+              </div>
+              <div className="relative mt-1 h-12 rounded-md border bg-green-50 overflow-hidden" role="img" aria-label={`${l.name} at ${f1(l.current)} of ${f1(finish)}`}>
+                <div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-green-700/30" />
+                <div className="absolute inset-y-0 w-2.5" style={{ left: `${GLORY}%`, background: 'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 10px 10px' }} />
+                <div className="absolute top-1/2 -translate-x-full -translate-y-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>
+                  <span className="block text-3xl leading-none -scale-x-100">🏇</span>
+                </div>
+              </div>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+                <span>Wk 14: <b className="text-foreground">{f1(l.w14)}</b></span>
+                <span>Wk 15 live: <b className="text-foreground">{f1(l.live)}</b>{l.liveProj != null && <> (proj. {f1(l.liveProj)})</>}</span>
+                <span>Projected finish: <b className="text-foreground">{f1(l.projected)}</b></span>
+                <span>Odds to reach the final: <b className="text-foreground">{pct(l.odds)}</b></span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="relative mt-2 h-4 text-[11px] font-semibold tabular-nums">
+        <span className="absolute left-0 text-muted-foreground">0</span>
+        <span className="absolute -translate-x-1/2" style={{ left: `${GLORY}%` }}>{f1(finish)}</span>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">Each horse sits at its team’s current Round 1 score. The Glory line is the projected winning score; first across takes the last spot in the final.</p>
     </div>
   );
 }
@@ -139,6 +194,21 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
 
   const { rows, roundDone, w14Done, finalists } = model;
   const week2 = mode === 'playoff' && w14Done && !roundDone;
+  // Toilet Bowl, week two: the team with the best banked score is in the final; the rest race for the other spot.
+  const toiletWeek2 = mode === 'toilet' && w14Done && !roundDone;
+  const floor = (r: (typeof rows)[number]) => roundRange(r.rule, r.known[14]!.score)[0];
+  const clinched = toiletWeek2 ? [...rows].sort((a, b) => floor(b) - floor(a))[0] : null;
+  const race = useMemo(() => {
+    if (!toiletWeek2) return null;
+    const racers = rows.filter(r => r !== clinched);
+    const { lanes, finish } = raceStandings(racers.map(r => ({
+      id: r.team.id, rule: r.rule, w14: r.known[14]!.score, live: r.known[15]?.score ?? 0, projected: r.known[15]?.projected ?? r.mean,
+    })));
+    return { finish, lanes: lanes.map((l): RaceLane => {
+      const r = racers.find(x => x.team.id === l.id)!;
+      return { ...l, seed: r.seed, name: r.team.name, rule: r.rule, w14: r.known[14]!.score, live: r.known[15]?.score ?? 0, liveProj: r.known[15]?.projected, odds: r.odds?.advance ?? 0 };
+    }) };
+  }, [rows, clinched, toiletWeek2]);
   const rip = (r: { eliminated: boolean }) => mode === 'playoff' && r.eliminated;
   const finalTotals = finalists.map(f => (f.known[16]?.score ?? 0) + (f.known[17]?.score ?? 0));
   const finalDone = finalists.length === 2 && finalists.every(f => f.known[16]?.final && f.known[17]?.final);
@@ -156,9 +226,9 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
         {loading ? <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div> : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
             <section aria-label="Weeks 14–15">
-              <h2 className="font-display text-xl font-bold mb-2">Round 1 · Weeks 14–15</h2>
+              <h2 className="font-display text-xl font-bold mb-2">{race ? 'The Race to Glory · Weeks 14–15' : 'Round 1 · Weeks 14–15'}</h2>
               <div className="space-y-3 border-r-0 lg:border-r-4 lg:border-primary/30 lg:pr-4">
-                {rows.map(r => (
+                {race ? <HorseRace lanes={race.lanes} finish={race.finish} /> : rows.map(r => (
                   <div key={r.team.id} className={cn('relative rounded-lg border-2 p-3',
                     r.eliminated ? 'border-destructive/40 bg-destructive/5 opacity-70' : roundDone ? 'border-green-600 bg-green-50' : 'border-border bg-card')}>
                     {rip(r) && (
@@ -213,7 +283,23 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
             <section aria-label="Weeks 16–17">
               <h2 className="font-display text-xl font-bold mb-2">{M.final} · Weeks 16–17</h2>
               <div className="space-y-3">
-                {(finalists.length ? finalists : [null, null]).map((f, i) => (
+                {clinched && (
+                  <div className="rounded-lg border-2 border-green-600 bg-green-50 p-3" data-testid="clinched">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-muted-foreground">#{clinched.seed}</span><Logo name={clinched.team.name} />
+                      <span className="font-semibold truncate flex-1">{clinched.team.name}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-green-800">In the final</span>
+                    </div>
+                    <div className="mt-2 flex gap-1">
+                      <div className="flex-1 rounded border-2 border-green-600 bg-card px-3 py-1 text-center">
+                        <div className="text-[10px] uppercase tracking-wide text-green-800 font-semibold">In the clubhouse with</div>
+                        <div className="text-lg font-bold tabular-nums">{f1(clinched.known[14]!.score)}</div>
+                      </div>
+                      <div className="w-24"><Slot week={15} cell={clinched.known[15]} projected={clinched.known[15]?.projected} /></div>
+                    </div>
+                  </div>
+                )}
+                {(finalists.length ? finalists : clinched ? [null] : [null, null]).map((f, i) => (
                   <div key={f?.team.id ?? i} className={cn('rounded-lg border-2 p-3', champ && f === champ ? 'border-green-600 bg-green-50' : 'border-border bg-card')}>
                     {f ? <>
                       <div className="flex items-center gap-2"><span className="text-xs font-bold text-muted-foreground">#{f.seed}</span><Logo name={f.team.name} /><span className="font-semibold truncate flex-1">{f.team.name}</span>{champ === f && <Trophy className="h-5 w-5 text-green-700" />}</div>
@@ -221,7 +307,7 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
                         <div className="rounded border px-2 py-1 text-center bg-primary text-primary-foreground"><div className="text-[10px] uppercase">Total</div><div className="font-bold tabular-nums">{f1(finalTotals[i])}</div></div>
                       </div>
                       {!finalDone && <div className="mt-1 text-xs text-muted-foreground">Title odds: <b className="text-foreground">{pct(f.odds?.win ?? 0)}</b></div>}
-                    </> : <div className="py-6 text-center text-sm text-muted-foreground">Awaiting Round 1 winner{rows.length ? '' : 's'}</div>}
+                    </> : <div className="py-6 text-center text-sm text-muted-foreground">{clinched ? 'Awaiting the winner of the Race to Glory' : <>Awaiting Round 1 winner{rows.length ? '' : 's'}</>}</div>}
                   </div>
                 ))}
                 {!finalists.length && rows.length > 0 && (

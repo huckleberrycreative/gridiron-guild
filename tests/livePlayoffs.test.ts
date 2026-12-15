@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyRule, playoffRule, toiletRule, rollingPairAverage, neededSecondWeek, roundRange, mathematicallyEliminated } from '@/lib/livePlayoffs';
+import { applyRule, playoffRule, toiletRule, rollingPairAverage, neededSecondWeek, roundRange, mathematicallyEliminated, raceStandings } from '@/lib/livePlayoffs';
 
 describe('live playoffs', () => {
   it('assigns seed rules', () => {
@@ -27,5 +27,15 @@ describe('live playoffs', () => {
     // Banked 100 in Week 14; a rival sitting on 150 means averaging 150 → 200 needed.
     expect(neededSecondWeek('average', 100, 150)).toBe(200);
     expect(neededSecondWeek('average', 152.22, 158.18)).toBeCloseTo(164.14);
+  });
+  it('ranks a head-to-head race by current round score and sets the finish at the projected winner', () => {
+    const { lanes, finish } = raceStandings([
+      { id: 'best', rule: 'best', w14: 109, live: 40, projected: 120 },
+      { id: 'avg', rule: 'average', w14: 87, live: 50, projected: 130 },
+    ]);
+    expect(lanes.map(l => l.id)).toEqual(['best', 'avg']);
+    expect(lanes[0].current).toBe(109);
+    expect(lanes[1].current).toBe(68.5);
+    expect(finish).toBe(120);
   });
 });

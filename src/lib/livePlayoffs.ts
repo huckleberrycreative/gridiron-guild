@@ -40,6 +40,19 @@ export function mathematicallyEliminated(ranges: [number, number][], i: number, 
   return ranges.filter((r, j) => j !== i && r[0] > ceiling).length >= slots;
 }
 
+export interface Racer { id: string; rule: Rule; w14: number; live: number; projected: number }
+/** Head-to-head race for one spot: current and projected round scores, leader first, plus the finish-line score. */
+export function raceStandings(racers: Racer[]) {
+  const lanes = racers.map(r => ({
+    id: r.id,
+    current: applyRule(r.rule, r.w14, r.live),
+    projected: applyRule(r.rule, r.w14, Math.max(r.live, r.projected)),
+  })).sort((a, b) => b.current - a.current);
+  // Finish line = the projected winning score, so the winner crosses it as the week goes final.
+  const finish = Math.max(1, ...lanes.map(l => Math.max(l.current, l.projected)));
+  return { lanes, finish };
+}
+
 export interface SimTeam {
   id: string; rule: Rule; mean: number; sd: number;
   /** Known weekly score (final or live) per playoff week. */
@@ -54,7 +67,9 @@ function drawWeek(t: SimTeam, w: 14 | 15 | 16 | 17, r: () => number) {
   if (k?.final) return k.score;
   if (k) { // in progress: centre on ESPN projection, never below what's already scored
     const m = Math.max(k.score, k.projected ?? t.mean);
-    return Math.max(k.score, m + normal(r) * t.sd * 0.5);
+    // Uncertainty shrinks as the week is played: full spread before kickoff, half once the points are in.
+    const left = m > 0 ? Math.min(1, Math.max(0, 1 - k.score / m)) : 0;
+    return Math.max(k.score, m + normal(r) * t.sd * (0.5 + 0.5 * left));
   }
   return Math.max(0, t.mean + normal(r) * t.sd);
 }
