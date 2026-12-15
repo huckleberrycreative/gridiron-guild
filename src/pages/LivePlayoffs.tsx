@@ -89,7 +89,7 @@ function HorseRace({ lanes, finish }: { lanes: RaceLane[]; finish: number }) {
       </div>
       <div className="space-y-4">
         {lanes.map((l, i) => {
-          const pos = Math.min(100, Math.max(9, (l.current / finish) * GLORY));
+          const pos = Math.min(100, (l.current / finish) * GLORY);
           return (
             <div key={l.id} data-testid="race-lane">
               <div className="flex items-center gap-2">
@@ -97,23 +97,22 @@ function HorseRace({ lanes, finish }: { lanes: RaceLane[]; finish: number }) {
                 <Logo name={l.name} size="h-6 w-6" />
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold truncate">{l.name}</div>
-                  <div className="text-xs text-muted-foreground">{RULE_LABEL[l.rule]}</div>
+                  <div className="text-xs text-muted-foreground">{l.rule === 'average' ? `Anything over ${f1(l.w14)} gets averaged with ${f1(l.w14)}` : 'Every Week 15 point counts in full'}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] uppercase text-muted-foreground">{i === 0 ? 'Leading' : `Back ${f1(leader.current - l.current)}`}</div>
+                  <div className="text-[10px] uppercase text-muted-foreground">{l.current === leader.current ? (lanes.filter(x => x.current === leader.current).length > 1 ? 'Tied' : 'Leading') : `Back ${f1(leader.current - l.current)}`}</div>
                   <div className="text-lg font-bold tabular-nums">{f1(l.current)}</div>
                 </div>
               </div>
               <div className="relative mt-1 h-12 rounded-md border bg-green-50 overflow-hidden" role="img" aria-label={`${l.name} at ${f1(l.current)} of ${f1(finish)}`}>
                 <div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-green-700/30" />
                 <div className="absolute inset-y-0 w-2.5" style={{ left: `${GLORY}%`, background: 'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 10px 10px' }} />
-                <div className="absolute top-1/2 -translate-x-full -translate-y-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>
+                <div className="absolute top-1/2 -translate-x-full -translate-y-1/2 transition-all duration-700" style={{ left: `max(2.25rem, ${pos}%)` }}>
                   <span className="block text-3xl leading-none -scale-x-100">🏇</span>
                 </div>
               </div>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-                <span>Wk 14: <b className="text-foreground">{f1(l.w14)}</b></span>
-                <span>Wk 15 live: <b className="text-foreground">{f1(l.live)}</b>{l.liveProj != null && <> (proj. {f1(l.liveProj)})</>}</span>
+                <span>Wk 15 score: <b className="text-foreground">{f1(l.live)}</b>{l.liveProj != null && <> (proj. {f1(l.liveProj)})</>}{l.rule === 'average' && l.live > l.w14 && <> → averaged to <b className="text-foreground">{f1(l.current)}</b></>}</span>
                 <span>Projected finish: <b className="text-foreground">{f1(l.projected)}</b></span>
                 <span>Odds to reach the final: <b className="text-foreground">{pct(l.odds)}</b></span>
               </div>
@@ -125,7 +124,7 @@ function HorseRace({ lanes, finish }: { lanes: RaceLane[]; finish: number }) {
         <span className="absolute left-0 text-muted-foreground">0</span>
         <span className="absolute -translate-x-1/2" style={{ left: `${GLORY}%` }}>{f1(finish)}</span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Each horse sits at its team’s current Round 1 score. The Glory line is the projected winning score; first across takes the last spot in the final.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Every horse starts at 0 and runs on its Week 15 points. Once the Harambes or Guppies pass their Week 14 score, the extra is averaged with it, so they slow down. The Glory line is the projected winning mark.</p>
     </div>
   );
 }

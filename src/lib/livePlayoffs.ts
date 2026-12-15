@@ -41,12 +41,16 @@ export function mathematicallyEliminated(ranges: [number, number][], i: number, 
 }
 
 export interface Racer { id: string; rule: Rule; w14: number; live: number; projected: number }
-/** Head-to-head race for one spot: current and projected round scores, leader first, plus the finish-line score. */
+/** Race score: everyone starts at 0 on this week's points; an averaging team's points past its banked week are averaged with it. */
+export function raceScore(rule: Rule, w14: number, live: number) {
+  return rule === 'average' && live > w14 ? (live + w14) / 2 : live;
+}
+/** Head-to-head race for one spot: current and projected race scores, leader first, plus the finish-line score. */
 export function raceStandings(racers: Racer[]) {
   const lanes = racers.map(r => ({
     id: r.id,
-    current: applyRule(r.rule, r.w14, r.live),
-    projected: applyRule(r.rule, r.w14, Math.max(r.live, r.projected)),
+    current: raceScore(r.rule, r.w14, r.live),
+    projected: raceScore(r.rule, r.w14, Math.max(r.live, r.projected)),
   })).sort((a, b) => b.current - a.current);
   // Finish line = the projected winning score, so the winner crosses it as the week goes final.
   const finish = Math.max(1, ...lanes.map(l => Math.max(l.current, l.projected)));
