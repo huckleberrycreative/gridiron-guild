@@ -1,6 +1,9 @@
 import { Radio, Trophy } from 'lucide-react';
 import forrestersRunner from '@/assets/playoffs/runner-forresters.webp.asset.json';
 import brockPartyRunner from '@/assets/playoffs/runner-brock-party.webp.asset.json';
+import harambesRunner from '@/assets/playoffs/runner-harambes.webp.asset.json';
+import katsRunner from '@/assets/playoffs/runner-kats.webp.asset.json';
+import hobartRugs from '@/assets/playoffs/hobart-rug-pile.webp.asset.json';
 import { getTeamLogo } from '@/components/TeamLogo';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +12,8 @@ const FINISH_AT = 84; // finish line sits at 84% of the track, leaving room to r
 const TEAM_ART: Record<string, { runner: string; color: string }> = {
   'Sylvan Park Forresters': { runner: forrestersRunner.url, color: '#1f5132' },
   'Austin Area Brock Party': { runner: brockPartyRunner.url, color: '#c81e1e' },
+  'Queen City Harambes': { runner: harambesRunner.url, color: '#c75b13' },
+  'Nashville Kats': { runner: katsRunner.url, color: '#164e91' },
 };
 const art = (name: string) => TEAM_ART[name] ?? { runner: getTeamLogo(name) ?? '', color: 'hsl(var(--primary))' };
 const f1 = (n: number) => n.toFixed(1);
@@ -59,7 +64,7 @@ function WinNeedle({ a, b, decided }: { a: Finalist; b: Finalist; decided: boole
   );
 }
 
-function Lane({ f, leaderTotal, done }: { f: Finalist; leaderTotal: number; done: boolean }) {
+function Lane({ f, leaderTotal, done, rug = false }: { f: Finalist; leaderTotal: number; done: boolean; rug?: boolean }) {
   const { runner, color } = art(f.name);
   const live = f.weeks.find(w => !w.final && (w.score ?? 0) > 0);
   const openWeek = f.weeks.find(w => !w.final);
@@ -74,6 +79,7 @@ function Lane({ f, leaderTotal, done }: { f: Finalist; leaderTotal: number; done
         <img src={getTeamLogo(f.name) ?? ''} alt="" className="h-7 w-7 object-contain shrink-0" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold truncate">{f.name}</div>
+          {rug && <div className="text-xs font-bold" style={{ color }}>{f.short}</div>}
           <div className="text-xs text-muted-foreground flex flex-wrap gap-x-3">
             {f.weeks.map(w => (
               <span key={w.week} className="whitespace-nowrap">Wk {w.week}: <b className="text-foreground tabular-nums">{w.score != null ? f1(w.score) : '—'}</b>
@@ -88,7 +94,7 @@ function Lane({ f, leaderTotal, done }: { f: Finalist; leaderTotal: number; done
           <div className="text-2xl font-bold tabular-nums" data-testid="final-total">{f1(f.total)}</div>
         </div>
       </div>
-      <div className="relative mt-1 h-24 sm:h-28 rounded-md overflow-hidden border" style={{ background: '#b8452f' }}
+      <div className="relative mt-1 h-24 sm:h-28 rounded-md overflow-hidden border" style={{ background: rug ? 'repeating-linear-gradient(0deg, #153e48 0px, #153e48 3px, #1c4c55 3px, #1c4c55 6px)' : '#b8452f' }}
         role="img" aria-label={`${f.name} at ${f1(f.total)} of ${FANTASY_GLORY}, projected to finish at ${f1(f.projectedTotal)}`}>
         <div className="absolute inset-x-0 top-1.5 border-t-2 border-white/70" /><div className="absolute inset-x-0 bottom-1.5 border-t-2 border-white/70" />
         {[100, 200].map(v => <div key={v} className="absolute inset-y-0 border-l border-dashed border-white/40" style={{ left: `${at(v)}%` }} />)}
@@ -109,18 +115,20 @@ function Lane({ f, leaderTotal, done }: { f: Finalist; leaderTotal: number; done
 }
 
 /** Weeks 16–17 championship as a foot race to Fantasy Glory, with an election-night win needle. */
-export function ChampionshipRace({ finalists, done }: { finalists: [Finalist, Finalist]; done: boolean }) {
+export function ChampionshipRace({ finalists, done, rug = false }: { finalists: [Finalist, Finalist]; done: boolean; rug?: boolean }) {
   const [a, b] = finalists;
   const leaderTotal = Math.max(a.total, b.total);
   const estimated = finalists.some(f => f.weeks.some(w => !w.final && !w.espn));
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] items-start" data-testid="championship-race">
-      <div className="rounded-lg border-2 border-border bg-card p-3 sm:p-4">
+      <div className={cn('rounded-lg border-2 p-3 sm:p-4', rug ? 'border-[#a56837] bg-[#efe1c7] shadow-lg' : 'border-border bg-card')} data-testid={rug ? 'ruggables-rug' : undefined}
+        style={rug ? { borderWidth: '10px', borderStyle: 'double', backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 8px, #a5683710 8px 10px)' } : undefined}>
+        {rug && <div className="mb-3 text-center"><div className="font-display text-3xl sm:text-4xl font-black tracking-[0.15em] text-[#153e48]">RUGGABLES</div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#815431]">The Toilet Bowl · Weeks 16–17</div></div>}
         <div className="relative h-6 text-xs font-black uppercase tracking-widest">
           <span className="absolute left-0 text-muted-foreground font-semibold">Start</span>
           <span className="absolute -translate-x-1/2 whitespace-nowrap text-primary" style={{ left: `${FINISH_AT}%` }}>🏁 Fantasy Glory</span>
         </div>
-        <div className="space-y-4">{finalists.map(f => <Lane key={f.id} f={f} leaderTotal={leaderTotal} done={done} />)}</div>
+        <div className="space-y-4">{finalists.map(f => <Lane key={f.id} f={f} leaderTotal={leaderTotal} done={done} rug={rug} />)}</div>
         <div className="relative mt-1 h-4 text-[11px] font-semibold tabular-nums">
           {[0, 100, 200, FANTASY_GLORY].map(v => <span key={v} className={cn('absolute', v ? '-translate-x-1/2' : 'text-muted-foreground')} style={{ left: `${at(v)}%` }}>{v}</span>)}
         </div>
@@ -131,7 +139,8 @@ export function ChampionshipRace({ finalists, done }: { finalists: [Finalist, Fi
       </div>
       <div className="space-y-3">
         <WinNeedle a={a} b={b} decided={done} />
-        {done && <div className="rounded-xl bg-primary p-4 text-center text-primary-foreground"><Trophy className="mx-auto h-7 w-7" /><div className="font-display text-xl font-bold mt-1">{(a.total >= b.total ? a : b).name}</div><div className="text-xs uppercase tracking-widest opacity-80">2026 Champion</div></div>}
+        {rug && <figure className="rounded-lg border border-[#c9ad7f] bg-[#f7efdf] p-3 text-center" data-testid="hobart-rugs"><img src={hobartRugs.url} alt="Hobart sitting on a pile of rugs, crying" className="mx-auto h-48 sm:h-56 w-auto object-contain" /><figcaption className="font-display text-lg font-bold text-[#815431]">Hobart · On the sidelines</figcaption></figure>}
+        {done && <div className="rounded-xl bg-primary p-4 text-center text-primary-foreground"><Trophy className="mx-auto h-7 w-7" /><div className="font-display text-xl font-bold mt-1">{(a.total >= b.total ? a : b).name}</div><div className="text-xs uppercase tracking-widest opacity-80">{rug ? '2026 Toilet Bowl Winner' : '2026 Champion'}</div></div>}
       </div>
     </div>
   );

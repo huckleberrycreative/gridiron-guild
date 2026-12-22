@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Create Bill and Jackson runners and Hobart on rugs for the Toilet Bowl
+- [x] Add the Weeks 16–17 RUGGABLES race with live points, projections and win needle
+- [x] Verify the Toilet Bowl on desktop and phone without changing The Actual Playoffs
+
 - [x] Toilet Bowl week two: Kats in the final with their clubhouse score, other three in a horse race to "Glory"
 
 - [x] Week-two semifinal layout on The Actual Playoffs only (Toilet Bowl unchanged): clubhouse boxes, to-beat bars, RIP gravestone

@@ -213,8 +213,8 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
   const finalTotals = finalists.map(f => (f.known[16]?.score ?? 0) + (f.known[17]?.score ?? 0));
   const finalDone = finalists.length === 2 && finalists.every(f => f.known[16]?.final && f.known[17]?.final);
   const champ = finalDone ? finalists[finalTotals[0] >= finalTotals[1] ? 0 : 1] : null;
-  // Championship (playoffs only): Weeks 16-17 as a race, real points plus ESPN's projection for each open week.
-  const raceFinalists = mode === 'playoff' && finalists.length === 2 ? finalists.map((f): Finalist => {
+  // Both finals: Weeks 16–17 actual points with ESPN projections for each open week.
+  const raceFinalists = finalists.length === 2 ? finalists.map((f): Finalist => {
     const weeks = ([16, 17] as Wk[]).map(w => {
       const cell = f.known[w];
       const espn = cell?.projected ?? proj.data?.find(p => p.teamId === f.team.id && p.week === w)?.projected;
@@ -223,7 +223,7 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
     const p = finalProjection(weeks, f.mean);
     const win = finalDone ? (champ === f ? 1 : 0) : f.odds?.win ?? 0.5;
     return {
-      id: f.team.id, seed: f.seed, name: f.team.name, short: govShort(f.team.name), total: p.total, projectedTotal: p.projectedTotal, win,
+      id: f.team.id, seed: f.seed, name: f.team.name, short: mode === 'toilet' ? (f.team.name === 'Queen City Harambes' ? 'Bill' : f.team.name === 'Nashville Kats' ? 'Jackson' : govShort(f.team.name)) : govShort(f.team.name), total: p.total, projectedTotal: p.projectedTotal, win,
       weeks: weeks.map((w, i) => ({ week: w.week, score: w.score, final: w.final, projected: p.expected[i], espn: w.projected != null })),
     };
   }) as [Finalist, Finalist] : null;
@@ -238,9 +238,9 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
         </div>
 
         {!loading && raceFinalists && (
-          <section aria-label="Championship race" className="mt-8">
-            <h2 className="font-display text-xl font-bold mb-2">The Race to Fantasy Glory · Weeks 16–17</h2>
-            <ChampionshipRace finalists={raceFinalists} done={finalDone} />
+          <section aria-label={mode === 'toilet' ? 'Toilet Bowl championship race' : 'Championship race'} className="mt-8">
+            <h2 className="font-display text-xl font-bold mb-2">{mode === 'toilet' ? 'The RUGGABLES Race to Fantasy Glory' : 'The Race to Fantasy Glory'} · Weeks 16–17</h2>
+            <ChampionshipRace finalists={raceFinalists} done={finalDone} rug={mode === 'toilet'} />
             <h2 className="font-display text-xl font-bold mt-10">How they got here</h2>
           </section>
         )}
