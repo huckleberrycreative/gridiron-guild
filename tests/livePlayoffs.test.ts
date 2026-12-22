@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyRule, playoffRule, toiletRule, rollingPairAverage, neededSecondWeek, roundRange, mathematicallyEliminated, raceScore, raceStandings } from '@/lib/livePlayoffs';
+import { applyRule, playoffRule, toiletRule, rollingPairAverage, neededSecondWeek, roundRange, mathematicallyEliminated, raceScore, raceStandings, finalProjection } from '@/lib/livePlayoffs';
 
 describe('live playoffs', () => {
   it('assigns seed rules', () => {
@@ -44,5 +44,16 @@ describe('live playoffs', () => {
     expect(lanes.map(l => l.id)).toEqual(['avg', 'best']);
     expect(lanes[0].current).toBe(50);
     expect(finish).toBe(124);
+  });
+  it('projects the two-week final from real points plus each open week\'s projection', () => {
+    // Week 16 live at 60 with ESPN projecting 127.2; Week 17 not started, no ESPN number yet -> season average.
+    const live = finalProjection([{ score: 60, final: false, projected: 127.2 }, {}], 130);
+    expect(live.total).toBe(60);
+    expect(live.expected).toEqual([127.2, 130]);
+    expect(live.projectedTotal).toBeCloseTo(257.2);
+    // A final week counts as scored even when below its projection; a live week never projects below points in.
+    const wk17 = finalProjection([{ score: 110, final: true, projected: 127.2 }, { score: 150, final: false, projected: 134.8 }], 130);
+    expect(wk17.total).toBe(260);
+    expect(wk17.projectedTotal).toBe(260);
   });
 });

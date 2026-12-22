@@ -8,8 +8,9 @@ import { useProjectedScores } from '@/hooks/useProjectedScores';
 import { isInactiveTeam } from '@/lib/inactiveTeams';
 import { GOVERNORS } from '@/data/leagueHistory';
 import { cn } from '@/lib/utils';
+import { ChampionshipRace, type Finalist } from '@/components/playoffs/ChampionshipRace';
 import {
-  HISTORIC_TARGET, applyRule, mathematicallyEliminated, neededSecondWeek, playoffRule, raceStandings, rollingPairAverage,
+  HISTORIC_TARGET, applyRule, finalProjection, mathematicallyEliminated, neededSecondWeek, playoffRule, raceStandings, rollingPairAverage,
   roundRange, simulateOdds, toiletRule, type Rule, type SimTeam,
 } from '@/lib/livePlayoffs';
 
@@ -21,7 +22,7 @@ const pct = (n: number) => (n > 0 && n < 0.01 ? '<1%' : `${Math.round(n * 100)}%
 
 const MODES = {
   playoff: { title: 'The Actual Playoffs', first: 1, count: 5, ruleFor: playoffRule, final: 'Championship', winner: 'Champion',
-    intro: 'Live Weeks 14–15 semifinal: seeds 1–2 keep their best week, seeds 3–4 average, seed 5 keeps their lowest. The top two scores advance to the Weeks 16–17 Championship.' },
+    intro: 'Weeks 14–15 semifinal: seeds 1–2 keep their best week, seeds 3–4 average, seed 5 keeps their lowest. The top two scores advance to the Weeks 16–17 Championship, decided by total points across both weeks.' },
   toilet: { title: 'The Toilet Bowl, Sponsored by Ruggable™', first: 6, count: 4, ruleFor: toiletRule, final: 'Toilet Bowl Final', winner: 'Toilet Bowl Winner',
     intro: 'Live Weeks 14–15 consolation round: seeds 6–7 keep their best week and seeds 8–9 average. The top two scores advance to the Weeks 16–17 Toilet Bowl Final.' },
 };
@@ -212,6 +213,20 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
   const finalTotals = finalists.map(f => (f.known[16]?.score ?? 0) + (f.known[17]?.score ?? 0));
   const finalDone = finalists.length === 2 && finalists.every(f => f.known[16]?.final && f.known[17]?.final);
   const champ = finalDone ? finalists[finalTotals[0] >= finalTotals[1] ? 0 : 1] : null;
+  // Championship (playoffs only): Weeks 16-17 as a race, real points plus ESPN's projection for each open week.
+  const raceFinalists = mode === 'playoff' && finalists.length === 2 ? finalists.map((f): Finalist => {
+    const weeks = ([16, 17] as Wk[]).map(w => {
+      const cell = f.known[w];
+      const espn = cell?.projected ?? proj.data?.find(p => p.teamId === f.team.id && p.week === w)?.projected;
+      return { week: w, score: cell ? cell.score : null, final: !!cell?.final, projected: espn };
+    });
+    const p = finalProjection(weeks, f.mean);
+    const win = finalDone ? (champ === f ? 1 : 0) : f.odds?.win ?? 0.5;
+    return {
+      id: f.team.id, seed: f.seed, name: f.team.name, short: govShort(f.team.name), total: p.total, projectedTotal: p.projectedTotal, win,
+      weeks: weeks.map((w, i) => ({ week: w.week, score: w.score, final: w.final, projected: p.expected[i], espn: w.projected != null })),
+    };
+  }) as [Finalist, Finalist] : null;
 
   return (
     <Layout>
@@ -222,8 +237,15 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
           <Target className="h-4 w-4 text-primary" />Historic target to advance: {f1(HISTORIC_TARGET)}
         </div>
 
+        {!loading && raceFinalists && (
+          <section aria-label="Championship race" className="mt-8">
+            <h2 className="font-display text-xl font-bold mb-2">The Race to Fantasy Glory · Weeks 16–17</h2>
+            <ChampionshipRace finalists={raceFinalists} done={finalDone} />
+            <h2 className="font-display text-xl font-bold mt-10">How they got here</h2>
+          </section>
+        )}
         {loading ? <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div> : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
+          <div className={cn('grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center', raceFinalists ? 'mt-3' : 'mt-8')}>
             <section aria-label="Weeks 14–15">
               <h2 className="font-display text-xl font-bold mb-2">{race ? 'The Race to Glory · Weeks 14–15' : 'Round 1 · Weeks 14–15'}</h2>
               <div className="space-y-3 border-r-0 lg:border-r-4 lg:border-primary/30 lg:pr-4">

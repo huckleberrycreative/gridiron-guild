@@ -281,3 +281,20 @@
 .wysiwyg-content blockquote { border-left: 3px solid hsl(var(--border)); padding-left: 1rem; font-style: italic; margin: 0.75rem 0; }
 .wysiwyg-content hr { margin: 1rem 0; border-color: hsl(var(--border)); }
 .wysiwyg-content code { background: hsl(var(--muted)); padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.9em; }
+
+/* Championship race: running bob for the cartoon runners and a nervous election-night needle */
+@keyframes runnerStride {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+@keyframes needleJitter {
+  0%, 100% { transform: rotate(-1.5deg); }
+  30% { transform: rotate(1.2deg); }
+  60% { transform: rotate(-0.6deg); }
+  80% { transform: rotate(1.8deg); }
+}
+.runner-stride { animation: runnerStride 0.42s ease-in-out infinite; transform-origin: 50% 90%; }
+.needle-jitter { animation: needleJitter 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .runner-stride, .needle-jitter { animation: none; }
+}

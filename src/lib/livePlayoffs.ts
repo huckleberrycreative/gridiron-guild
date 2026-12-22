@@ -57,6 +57,17 @@ export function raceStandings(racers: Racer[]) {
   return { lanes, finish };
 }
 
+export interface FinalWeek { score?: number | null; final?: boolean; projected?: number | null }
+/** Two-week final: real points so far, each week's expected score (never below points already in) and the projected finish. */
+export function finalProjection(weeks: FinalWeek[], fallback: number) {
+  const expected = weeks.map(w => (w.final ? w.score ?? 0 : Math.max(w.score ?? 0, w.projected ?? fallback)));
+  return {
+    total: weeks.reduce((a, w) => a + (w.score ?? 0), 0),
+    expected,
+    projectedTotal: expected.reduce((a, b) => a + b, 0),
+  };
+}
+
 export interface SimTeam {
   id: string; rule: Rule; mean: number; sd: number;
   /** Known weekly score (final or live) per playoff week. */
