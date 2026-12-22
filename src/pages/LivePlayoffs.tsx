@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import { Loader2, Trophy, Target, Radio } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Loader2, Trophy, Target, Radio, ChevronDown } from 'lucide-react';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import { Layout } from '@/components/layout/Layout';
 import { getTeamLogo } from '@/components/TeamLogo';
 import { useActiveSeasonStandings } from '@/hooks/useLeagueData';
@@ -133,6 +134,7 @@ function HorseRace({ lanes, finish }: { lanes: RaceLane[]; finish: number }) {
 export function ToiletBowlLive() { return <LivePlayoffs mode="toilet" />; }
 
 export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 'toilet' }) {
+  const [historyOpen, setHistoryOpen] = useState(false);
   const M = MODES[mode];
   const standings = useActiveSeasonStandings();
   const weekly = useWeeklyScores();
@@ -241,10 +243,15 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
           <section aria-label={mode === 'toilet' ? 'Toilet Bowl championship race' : 'Championship race'} className="mt-8">
             <h2 className="font-display text-xl font-bold mb-2">{mode === 'toilet' ? 'The RUGGABLES Race to Fantasy Glory' : 'The Race to Fantasy Glory'} · Weeks 16–17</h2>
             <ChampionshipRace finalists={raceFinalists} done={finalDone} rug={mode === 'toilet'} />
-            <h2 className="font-display text-xl font-bold mt-10">How they got here</h2>
           </section>
         )}
         {loading ? <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div> : (
+          <Collapsible open={raceFinalists ? historyOpen : true} onOpenChange={setHistoryOpen} className={raceFinalists ? 'mt-8' : undefined}>
+            {raceFinalists && <CollapsibleTrigger className="flex w-full items-center justify-between rounded-lg border bg-card px-4 py-3 text-left font-display text-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              How We Got Here
+              <ChevronDown className={cn('h-5 w-5 transition-transform', historyOpen && 'rotate-180')} aria-hidden="true" />
+            </CollapsibleTrigger>}
+            <CollapsibleContent>
           <div className={cn('grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center', raceFinalists ? 'mt-3' : 'mt-8')}>
             <section aria-label="Weeks 14–15">
               <h2 className="font-display text-xl font-bold mb-2">{race ? 'The Race to Glory · Weeks 14–15' : 'Round 1 · Weeks 14–15'}</h2>
@@ -345,6 +352,8 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
               </div>
             </section>
           </div>
+            </CollapsibleContent>
+          </Collapsible>
         )}
         <p className="mt-6 text-xs text-muted-foreground">Scores update with each ESPN refresh; amber slots are live, in-progress weeks. Odds come from 5,000 simulations using each team’s regular-season scoring average and spread.</p>
       </div>
