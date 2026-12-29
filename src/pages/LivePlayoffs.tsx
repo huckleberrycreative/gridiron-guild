@@ -215,9 +215,9 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
   const finalTotals = finalists.map(f => (f.known[16]?.score ?? 0) + (f.known[17]?.score ?? 0));
   const finalDone = finalists.length === 2 && finalists.every(f => f.known[16]?.final && f.known[17]?.final);
   const champ = finalDone ? finalists[finalTotals[0] >= finalTotals[1] ? 0 : 1] : null;
-  // Both finals: Weeks 16–17 actual points with ESPN projections for each open week.
+  // The championship race uses Week 17 only; its adjusted ESPN line already reflects Week 16.
   const raceFinalists = finalists.length === 2 ? finalists.map((f): Finalist => {
-    const weeks = ([16, 17] as Wk[]).map(w => {
+    const weeks = ([17] as Wk[]).map(w => {
       const cell = f.known[w];
       const espn = cell?.projected ?? proj.data?.find(p => p.teamId === f.team.id && p.week === w)?.projected;
       return { week: w, score: cell ? cell.score : null, final: !!cell?.final, projected: espn };
@@ -241,7 +241,7 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
 
         {!loading && raceFinalists && (
           <section aria-label={mode === 'toilet' ? 'Toilet Bowl championship race' : 'Championship race'} className="mt-8">
-            <h2 className="font-display text-xl font-bold mb-2">{mode === 'toilet' ? 'The RUGGABLES Race to Fantasy Glory' : 'The Race to Fantasy Glory'} · Weeks 16–17</h2>
+            <h2 className="font-display text-xl font-bold mb-2">{mode === 'toilet' ? 'The RUGGABLES Race to Fantasy Glory' : 'The Race to Fantasy Glory'} · Week 17</h2>
             <ChampionshipRace finalists={raceFinalists} done={finalDone} rug={mode === 'toilet'} />
           </section>
         )}

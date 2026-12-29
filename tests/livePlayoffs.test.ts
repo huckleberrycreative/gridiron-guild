@@ -49,6 +49,12 @@ describe('live playoffs', () => {
     expect(finalFinishLine([132.8, 129.3])).toBeCloseTo(152.8);
     expect(finalFinishLine([115.5, 78.7])).toBeCloseTo(135.5);
   });
+  it('can project the championship race from Week 17 alone', () => {
+    const race = finalProjection([{ score: 35, final: false, projected: 132.8 }], 120);
+    expect(race.total).toBe(35);
+    expect(race.expected).toEqual([132.8]);
+    expect(race.projectedTotal).toBeCloseTo(132.8);
+  });
   it('projects the two-week final from real points plus each open week\'s projection', () => {
     // Week 16 live at 60 with ESPN projecting 127.2; Week 17 not started, no ESPN number yet -> season average.
     const live = finalProjection([{ score: 60, final: false, projected: 127.2 }, {}], 130);

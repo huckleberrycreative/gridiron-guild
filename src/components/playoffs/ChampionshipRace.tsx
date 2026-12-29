@@ -110,7 +110,7 @@ function Lane({ f, leaderTotal, done, finishLine, rug = false }: { f: Finalist; 
   );
 }
 
-/** Weeks 16–17 championship as a foot race to Fantasy Glory, with an election-night win needle. */
+/** Week 17 championship race to Fantasy Glory, with an election-night win needle. */
 export function ChampionshipRace({ finalists, done, rug = false }: { finalists: [Finalist, Finalist]; done: boolean; rug?: boolean }) {
   const [a, b] = finalists;
   const leaderTotal = Math.max(a.total, b.total);
@@ -120,7 +120,7 @@ export function ChampionshipRace({ finalists, done, rug = false }: { finalists: 
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] items-start" data-testid="championship-race">
       <div className={cn('rounded-lg border-2 p-3 sm:p-4', rug ? 'border-[#a56837] bg-[#efe1c7] shadow-lg' : 'border-border bg-card')} data-testid={rug ? 'ruggables-rug' : undefined}
         style={rug ? { borderWidth: '10px', borderStyle: 'double', backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 8px, #a5683710 8px 10px)' } : undefined}>
-        {rug && <div className="mb-3 text-center"><div className="font-display text-3xl sm:text-4xl font-black tracking-[0.15em] text-[#153e48]">RUGGABLES</div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#815431]">The Toilet Bowl · Weeks 16–17</div></div>}
+        {rug && <div className="mb-3 text-center"><div className="font-display text-3xl sm:text-4xl font-black tracking-[0.15em] text-[#153e48]">RUGGABLES</div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#815431]">The Toilet Bowl · Week 17</div></div>}
         <div className="relative h-6 text-xs font-black uppercase tracking-widest">
           <span className="absolute left-0 text-muted-foreground font-semibold">Start</span>
           <span className="absolute -translate-x-1/2 whitespace-nowrap text-primary" style={{ left: `${FINISH_AT}%` }}>🏁 Fantasy Glory</span>
@@ -130,7 +130,7 @@ export function ChampionshipRace({ finalists, done, rug = false }: { finalists: 
           {[0, ...[100, 200].filter(v => v < finishLine), finishLine].map(v => <span key={v} className={cn('absolute', v ? '-translate-x-1/2' : 'text-muted-foreground')} style={{ left: `${at(v, finishLine)}%` }}>{v === finishLine ? f1(v) : v}</span>)}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Each runner moves one step per point scored across Weeks 16 and 17. Yellow flags mark the adjusted Week 17 ESPN projections; the runner shows the real score as it comes in. Fantasy Glory sits 20 points above the higher Week 17 projection, with Week 16 excluded from that target.
+          Each runner moves one step per Week 17 point scored. Yellow flags mark the adjusted Week 17 ESPN projections; the runner shows the real score as it comes in. Fantasy Glory sits 20 points above the higher Week 17 projection.
           {estimated && ' Until ESPN posts a Week 17 projection, that week uses each team’s season average.'}
         </p>
       </div>
