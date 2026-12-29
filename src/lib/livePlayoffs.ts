@@ -58,6 +58,11 @@ export function raceStandings(racers: Racer[]) {
 }
 
 export interface FinalWeek { score?: number | null; final?: boolean; projected?: number | null }
+/** Championship finish line: 20 points beyond the highest projected two-week total. */
+export function finalFinishLine(projectedTotals: number[]) {
+  return Math.max(0, ...projectedTotals) + 20;
+}
+
 /** Two-week final: real points so far, each week's expected score (never below points already in) and the projected finish. */
 export function finalProjection(weeks: FinalWeek[], fallback: number) {
   const expected = weeks.map(w => (w.final ? w.score ?? 0 : Math.max(w.score ?? 0, w.projected ?? fallback)));

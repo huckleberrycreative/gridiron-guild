@@ -6,8 +6,8 @@ import katsRunner from '@/assets/playoffs/runner-kats.webp.asset.json';
 import hobartRugs from '@/assets/playoffs/hobart-rug-pile.webp.asset.json';
 import { getTeamLogo } from '@/components/TeamLogo';
 import { cn } from '@/lib/utils';
+import { finalFinishLine } from '@/lib/livePlayoffs';
 
-export const FANTASY_GLORY = 300; // tentative two-week total at the finish line
 const FINISH_AT = 84; // finish line sits at 84% of the track, leaving room to run through it
 const TEAM_ART: Record<string, { runner: string; color: string }> = {
   'Sylvan Park Forresters': { runner: forrestersRunner.url, color: '#1f5132' },
@@ -17,7 +17,7 @@ const TEAM_ART: Record<string, { runner: string; color: string }> = {
 };
 const art = (name: string) => TEAM_ART[name] ?? { runner: getTeamLogo(name) ?? '', color: 'hsl(var(--primary))' };
 const f1 = (n: number) => n.toFixed(1);
-const at = (points: number) => Math.min(100, Math.max(0, (points / FANTASY_GLORY) * FINISH_AT));
+const at = (points: number, finishLine: number) => Math.min(100, Math.max(0, (points / finishLine) * FINISH_AT));
 
 export type RaceWeek = { week: number; score: number | null; final: boolean; projected: number; espn: boolean };
 export type Finalist = { id: string; seed: number; name: string; short: string; weeks: RaceWeek[]; total: number; projectedTotal: number; win: number };
@@ -64,7 +64,7 @@ function WinNeedle({ a, b, decided }: { a: Finalist; b: Finalist; decided: boole
   );
 }
 
-function Lane({ f, leaderTotal, done, rug = false }: { f: Finalist; leaderTotal: number; done: boolean; rug?: boolean }) {
+function Lane({ f, leaderTotal, done, finishLine, rug = false }: { f: Finalist; leaderTotal: number; done: boolean; finishLine: number; rug?: boolean }) {
   const { runner, color } = art(f.name);
   const live = f.weeks.find(w => !w.final && (w.score ?? 0) > 0);
   const openWeek = f.weeks.find(w => !w.final);
@@ -95,17 +95,17 @@ function Lane({ f, leaderTotal, done, rug = false }: { f: Finalist; leaderTotal:
         </div>
       </div>
       <div className="relative mt-1 h-24 sm:h-28 rounded-md overflow-hidden border" style={{ background: rug ? 'repeating-linear-gradient(0deg, #153e48 0px, #153e48 3px, #1c4c55 3px, #1c4c55 6px)' : '#b8452f' }}
-        role="img" aria-label={`${f.name} at ${f1(f.total)} of ${FANTASY_GLORY}, projected to finish at ${f1(f.projectedTotal)}`}>
+        role="img" aria-label={`${f.name} at ${f1(f.total)} of ${f1(finishLine)}, projected to finish at ${f1(f.projectedTotal)}`}>
         <div className="absolute inset-x-0 top-1.5 border-t-2 border-white/70" /><div className="absolute inset-x-0 bottom-1.5 border-t-2 border-white/70" />
-        {[100, 200].map(v => <div key={v} className="absolute inset-y-0 border-l border-dashed border-white/40" style={{ left: `${at(v)}%` }} />)}
+        {[100, 200].filter(v => v < finishLine).map(v => <div key={v} className="absolute inset-y-0 border-l border-dashed border-white/40" style={{ left: `${at(v, finishLine)}%` }} />)}
         <div className="absolute inset-y-0 w-3" style={{ left: `${FINISH_AT}%`, background: 'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 12px 12px' }} />
         {marks.map(m => (
-          <div key={m.key} className="absolute inset-y-0 z-10" style={{ left: `${at(m.value)}%` }} data-testid="projection-marker">
+          <div key={m.key} className="absolute inset-y-0 z-10" style={{ left: `${at(m.value, finishLine)}%` }} data-testid="projection-marker">
             <div className="absolute inset-y-0 border-l-2 border-dashed border-yellow-300" />
             <span className={cn('absolute -translate-x-1/2 whitespace-nowrap rounded bg-yellow-300 px-1 text-[10px] font-bold leading-4 text-black tabular-nums', m.top ? 'top-0' : 'bottom-0')}>{m.label} {f1(m.value)}</span>
           </div>
         ))}
-        <div className="absolute bottom-1 z-20 -translate-x-full transition-[left] duration-1000 ease-out" style={{ left: `max(4.5rem, ${at(f.total)}%)` }}>
+        <div className="absolute bottom-1 z-20 -translate-x-full transition-[left] duration-1000 ease-out" style={{ left: `max(4.5rem, ${at(f.total, finishLine)}%)` }}>
           <img src={runner} alt={`${f.short} running`} className={cn('h-[4.5rem] sm:h-24 w-auto drop-shadow-md', !done && 'runner-stride')} data-testid="runner" />
         </div>
         <div className="absolute left-0 inset-y-0 w-1" style={{ background: color }} />
@@ -118,6 +118,7 @@ function Lane({ f, leaderTotal, done, rug = false }: { f: Finalist; leaderTotal:
 export function ChampionshipRace({ finalists, done, rug = false }: { finalists: [Finalist, Finalist]; done: boolean; rug?: boolean }) {
   const [a, b] = finalists;
   const leaderTotal = Math.max(a.total, b.total);
+  const finishLine = finalFinishLine(finalists.map(f => f.projectedTotal));
   const estimated = finalists.some(f => f.weeks.some(w => !w.final && !w.espn));
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] items-start" data-testid="championship-race">
@@ -128,12 +129,12 @@ export function ChampionshipRace({ finalists, done, rug = false }: { finalists: 
           <span className="absolute left-0 text-muted-foreground font-semibold">Start</span>
           <span className="absolute -translate-x-1/2 whitespace-nowrap text-primary" style={{ left: `${FINISH_AT}%` }}>🏁 Fantasy Glory</span>
         </div>
-        <div className="space-y-4">{finalists.map(f => <Lane key={f.id} f={f} leaderTotal={leaderTotal} done={done} rug={rug} />)}</div>
+        <div className="space-y-4">{finalists.map(f => <Lane key={f.id} f={f} leaderTotal={leaderTotal} done={done} finishLine={finishLine} rug={rug} />)}</div>
         <div className="relative mt-1 h-4 text-[11px] font-semibold tabular-nums">
-          {[0, 100, 200, FANTASY_GLORY].map(v => <span key={v} className={cn('absolute', v ? '-translate-x-1/2' : 'text-muted-foreground')} style={{ left: `${at(v)}%` }}>{v}</span>)}
+          {[0, ...[100, 200].filter(v => v < finishLine), finishLine].map(v => <span key={v} className={cn('absolute', v ? '-translate-x-1/2' : 'text-muted-foreground')} style={{ left: `${at(v, finishLine)}%` }}>{v === finishLine ? f1(v) : v}</span>)}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Each runner moves one step per point scored across Weeks 16 and 17. Yellow flags mark where ESPN projects them to be; the runner shows the real score as it comes in.
+          Each runner moves one step per point scored across Weeks 16 and 17. Yellow flags mark where ESPN projects them to be; the runner shows the real score as it comes in. Fantasy Glory sits 20 points above the higher projected finish.
           {estimated && ' Until ESPN posts a Week 17 projection, that week uses each team’s season average.'}
         </p>
       </div>
