@@ -20,7 +20,7 @@ const f1 = (n: number) => n.toFixed(1);
 const at = (points: number, finishLine: number) => Math.min(100, Math.max(0, (points / finishLine) * FINISH_AT));
 
 export type RaceWeek = { week: number; score: number | null; final: boolean; projected: number; espn: boolean };
-export type Finalist = { id: string; seed: number; name: string; short: string; weeks: RaceWeek[]; total: number; projectedTotal: number; win: number };
+export type Finalist = { id: string; seed: number; name: string; short: string; weeks: RaceWeek[]; total: number; week17Projection: number; win: number };
 
 const confidence = (p: number) => (p >= 0.95 ? 'Almost certain' : p >= 0.8 ? 'Very likely' : p >= 0.65 ? 'Likely' : p >= 0.55 ? 'Leaning' : 'Toss-up');
 
@@ -67,11 +67,7 @@ function WinNeedle({ a, b, decided }: { a: Finalist; b: Finalist; decided: boole
 function Lane({ f, leaderTotal, done, finishLine, rug = false }: { f: Finalist; leaderTotal: number; done: boolean; finishLine: number; rug?: boolean }) {
   const { runner, color } = art(f.name);
   const live = f.weeks.find(w => !w.final && (w.score ?? 0) > 0);
-  const openWeek = f.weeks.find(w => !w.final);
-  const marks = [
-    ...(openWeek && openWeek.week === f.weeks[0].week ? [{ key: 'wk', label: `Wk ${openWeek.week} proj`, value: openWeek.projected, top: true }] : []),
-    ...(!done ? [{ key: 'fin', label: 'Proj. finish', value: f.projectedTotal, top: false }] : []),
-  ];
+  const marks = !done ? [{ key: 'wk17', label: 'Wk 17 proj.', value: f.week17Projection, top: false }] : [];
   return (
     <div data-testid="final-lane">
       <div className="flex items-center gap-2">
@@ -95,7 +91,7 @@ function Lane({ f, leaderTotal, done, finishLine, rug = false }: { f: Finalist; 
         </div>
       </div>
       <div className="relative mt-1 h-24 sm:h-28 rounded-md overflow-hidden border" style={{ background: rug ? 'repeating-linear-gradient(0deg, #153e48 0px, #153e48 3px, #1c4c55 3px, #1c4c55 6px)' : '#b8452f' }}
-        role="img" aria-label={`${f.name} at ${f1(f.total)} of ${f1(finishLine)}, projected to finish at ${f1(f.projectedTotal)}`}>
+        role="img" aria-label={`${f.name} at ${f1(f.total)} of ${f1(finishLine)}, with a Week 17 projection of ${f1(f.week17Projection)}`}>
         <div className="absolute inset-x-0 top-1.5 border-t-2 border-white/70" /><div className="absolute inset-x-0 bottom-1.5 border-t-2 border-white/70" />
         {[100, 200].filter(v => v < finishLine).map(v => <div key={v} className="absolute inset-y-0 border-l border-dashed border-white/40" style={{ left: `${at(v, finishLine)}%` }} />)}
         <div className="absolute inset-y-0 w-3" style={{ left: `${FINISH_AT}%`, background: 'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 12px 12px' }} />
@@ -118,7 +114,7 @@ function Lane({ f, leaderTotal, done, finishLine, rug = false }: { f: Finalist; 
 export function ChampionshipRace({ finalists, done, rug = false }: { finalists: [Finalist, Finalist]; done: boolean; rug?: boolean }) {
   const [a, b] = finalists;
   const leaderTotal = Math.max(a.total, b.total);
-  const finishLine = finalFinishLine(finalists.map(f => f.projectedTotal));
+  const finishLine = finalFinishLine(finalists.map(f => f.week17Projection));
   const estimated = finalists.some(f => f.weeks.some(w => !w.final && !w.espn));
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] items-start" data-testid="championship-race">
@@ -134,7 +130,7 @@ export function ChampionshipRace({ finalists, done, rug = false }: { finalists: 
           {[0, ...[100, 200].filter(v => v < finishLine), finishLine].map(v => <span key={v} className={cn('absolute', v ? '-translate-x-1/2' : 'text-muted-foreground')} style={{ left: `${at(v, finishLine)}%` }}>{v === finishLine ? f1(v) : v}</span>)}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Each runner moves one step per point scored across Weeks 16 and 17. Yellow flags mark where ESPN projects them to be; the runner shows the real score as it comes in. Fantasy Glory sits 20 points above the higher projected finish.
+          Each runner moves one step per point scored across Weeks 16 and 17. Yellow flags mark the adjusted Week 17 ESPN projections; the runner shows the real score as it comes in. Fantasy Glory sits 20 points above the higher Week 17 projection, with Week 16 excluded from that target.
           {estimated && ' Until ESPN posts a Week 17 projection, that week uses each team’s season average.'}
         </p>
       </div>

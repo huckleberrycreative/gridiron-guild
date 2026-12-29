@@ -45,9 +45,9 @@ describe('live playoffs', () => {
     expect(lanes[0].current).toBe(50);
     expect(finish).toBe(124);
   });
-  it('sets the finish line 20 points above the highest projected finalist', () => {
-    expect(finalFinishLine([236.3, 234.8])).toBeCloseTo(256.3);
-    expect(finalFinishLine([235.5, 163.6])).toBeCloseTo(255.5);
+  it('sets the finish line 20 points above the highest Week 17 projection', () => {
+    expect(finalFinishLine([132.8, 129.3])).toBeCloseTo(152.8);
+    expect(finalFinishLine([115.5, 78.7])).toBeCloseTo(135.5);
   });
   it('projects the two-week final from real points plus each open week\'s projection', () => {
     // Week 16 live at 60 with ESPN projecting 127.2; Week 17 not started, no ESPN number yet -> season average.

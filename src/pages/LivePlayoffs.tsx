@@ -225,7 +225,7 @@ export default function LivePlayoffs({ mode = 'playoff' }: { mode?: 'playoff' | 
     const p = finalProjection(weeks, f.mean);
     const win = finalDone ? (champ === f ? 1 : 0) : f.odds?.win ?? 0.5;
     return {
-      id: f.team.id, seed: f.seed, name: f.team.name, short: mode === 'toilet' ? (f.team.name === 'Queen City Harambes' ? 'Bill' : f.team.name === 'Nashville Kats' ? 'Jackson' : govShort(f.team.name)) : govShort(f.team.name), total: p.total, projectedTotal: p.projectedTotal, win,
+      id: f.team.id, seed: f.seed, name: f.team.name, short: mode === 'toilet' ? (f.team.name === 'Queen City Harambes' ? 'Bill' : f.team.name === 'Nashville Kats' ? 'Jackson' : govShort(f.team.name)) : govShort(f.team.name), total: p.total, week17Projection: weeks.find(w => w.week === 17)?.projected ?? f.mean, win,
       weeks: weeks.map((w, i) => ({ week: w.week, score: w.score, final: w.final, projected: p.expected[i], espn: w.projected != null })),
     };
   }) as [Finalist, Finalist] : null;
