@@ -31,6 +31,7 @@ export type Database = {
           updated_at: string
           week_number: number | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           content?: string | null
@@ -76,6 +77,7 @@ export type Database = {
           updated_at: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -132,6 +134,7 @@ export type Database = {
           updated_at: string
           wins: number
         }
+        ComputedFields: never
         Insert: {
           championships?: number
           created_at?: string
@@ -189,6 +192,7 @@ export type Database = {
           team_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           draft_year: number
@@ -239,6 +243,7 @@ export type Database = {
           uploaded_by: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string
@@ -276,6 +281,7 @@ export type Database = {
           section_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           content_type?: string
@@ -309,6 +315,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -360,6 +367,7 @@ export type Database = {
           team_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acquired_via_waivers?: boolean
           actual_ppg?: number | null
@@ -443,6 +451,7 @@ export type Database = {
           updated_at: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -482,6 +491,7 @@ export type Database = {
           position: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_name: string
@@ -516,6 +526,7 @@ export type Database = {
           team_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finals_score?: number | null
@@ -572,6 +583,7 @@ export type Database = {
           total_seasons: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finals_appearances?: number
@@ -622,6 +634,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -648,6 +661,7 @@ export type Database = {
           updated_at: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           live_score?: number | null
@@ -693,6 +707,7 @@ export type Database = {
           winning_percentage: number | null
           wins: number | null
         }
+        ComputedFields: never
         Insert: {
           average_finish?: number | null
           average_ppw?: number | null
@@ -754,6 +769,7 @@ export type Database = {
           trophy_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_name: string
@@ -789,6 +805,7 @@ export type Database = {
           updated_at: string
           winner: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -830,6 +847,7 @@ export type Database = {
           position: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           college?: string | null
           created_at?: string
@@ -860,6 +878,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -890,6 +909,7 @@ export type Database = {
           shield_bio: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           espn_team_id?: number | null
@@ -925,6 +945,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -949,6 +970,7 @@ export type Database = {
           updated_at: string
           week: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
